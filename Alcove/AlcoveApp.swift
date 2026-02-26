@@ -1,17 +1,33 @@
-//
-//  AlcoveApp.swift
-//  Alcove
-//
-//  Created by 川井孝之 on 2026/02/21.
-//
-
 import SwiftUI
+import SwiftData
 
 @main
 struct AlcoveApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            HomeViewWrapper()
+        }
+        .modelContainer(for: BookmarkItem.self)
+    }
+}
+
+struct HomeViewWrapper: View {
+    @Environment(\.modelContext) private var modelContext
+    @State private var viewModel: BookmarkViewModel?
+
+    var body: some View {
+        Group {
+            if let viewModel {
+                HomeView()
+                    .environment(viewModel)
+            } else {
+                ProgressView()
+            }
+        }
+        .onAppear {
+            if viewModel == nil {
+                viewModel = BookmarkViewModel(modelContext: modelContext)
+            }
         }
     }
 }

@@ -1,0 +1,149 @@
+import SwiftUI
+
+struct BookmarkFormView: View {
+    @Environment(BookmarkViewModel.self) private var viewModel
+
+    let navigationTitle: String
+    let onSave: () -> Void
+    let onCancel: () -> Void
+
+    @FocusState private var focusedField: Field?
+
+    private enum Field {
+        case url, title
+    }
+
+    private var hasOGImage: Bool {
+        guard let url = viewModel.inputOGImageURL, !url.isEmpty else { return false }
+        return true
+    }
+
+    /// デザインセレクターに表示する選択肢（全デザイン + OGP画像がある場合はそれも含む）
+    private var availableDesigns: [Int] {
+        var designs = CardDesign.allCases
+            .filter { $0.rawValue >= CardDesign.abstractBlur.rawValue && $0 != .ogImage && $0 != .ogImageClear }
+            .map(\.rawValue)
+        if hasOGImage {
+            // OGP画像あり: Clear版→Blur版の順で先頭に追加
+            designs.insert(CardDesign.ogImage.rawValue, at: 0)
+            designs.insert(CardDesign.ogImageClear.rawValue, at: 0)
+        }
+        return designs
+    }
+
+    private var previewTitle: String {
+        viewModel.inputTitle.isEmpty ? "タイトル" : viewModel.inputTitle
+    }
+
+    private var previewURL: String {
+        viewModel.inputURL.isEmpty ? "example.com" : viewModel.inputURL
+    }
+
+    // -------- Body --------
+
+    var body: some View {
+        @Bindable var vm = viewModel
+
+        NavigationStack {
+            Form {
+                Section {
+                    BookCardView(
+                        title: previewTitle,
+                        url: previewURL,
+                        designStyle: viewModel.selectedDesignStyle,
+                        ogImageURL: viewModel.inputOGImageURL,
+                        size: .medium
+                    )
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 4)
+                    .padding(.bottom, 20)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+
+                Section {
+                    TextField("URLを入力", text: $vm.inputURL)
+                        .focused($focusedField, equals: .url)
+                        .keyboardType(.URL)
+                        .textContentType(.URL)
+                        .autocapitalization(.none)
+                        .disableAutocorrection(true)
+                        .onSubmit {
+                            viewModel.fetchMetadata()
+                        }
+
+                    if viewModel.isFetchingMetadata {
+                        HStack {
+                            ProgressView()
+                            Text("情報を取得中...")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    } else if !viewModel.inputURL.isEmpty {
+                        Button("URLから情報を取得") {
+                            viewModel.fetchMetadata()
+                        }
+                    }
+                }
+
+                Section {
+                    TextField("タイトルを入力", text: $vm.inputTitle)
+                        .focused($focusedField, equals: .title)
+                }
+
+                Section {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 16) {
+                            ForEach(availableDesigns, id: \.self) { index in
+                                VStack(spacing: 2) {
+                                    BookCardView(
+                                        title: previewTitle,
+                                        url: previewURL,
+                                        designStyle: index,
+                                        ogImageURL: (index == CardDesign.ogImage.rawValue || index == CardDesign.ogImageClear.rawValue) ? viewModel.inputOGImageURL : nil,
+                                        size: .small
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 4)
+                                            .stroke(viewModel.selectedDesignStyle == index ? Color.accentColor : Color.clear, lineWidth: 3)
+                                    )
+                                }
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    viewModel.selectedDesignStyle = index
+                                }
+                            }
+                        }
+                        .padding(.vertical, 8)
+                    }
+                } header: {
+                    Text("デザイン")
+                }
+            }
+            .formStyle(.grouped)
+            .listSectionSpacing(12)
+            .scrollDismissesKeyboard(.interactively)
+            .navigationTitle(navigationTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("完了") {
+                        focusedField = nil
+                    }
+                }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("キャンセル") {
+                        onCancel()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存") {
+                        onSave()
+                    }
+                    .disabled(viewModel.inputURL.isEmpty || viewModel.inputTitle.isEmpty)
+                }
+            }
+        }
+    }
+}
