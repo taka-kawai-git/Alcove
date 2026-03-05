@@ -3,9 +3,9 @@ import SwiftUI
 struct BookmarkEmptyStateView: View {
     var body: some View {
         ContentUnavailableView(
-            "まだリンクがありません",
+            "No links yet",
             systemImage: "books.vertical",
-            description: Text("＋ボタンからURLを追加してください")
+            description: Text("Add a URL using the + button")
         )
     }
 }

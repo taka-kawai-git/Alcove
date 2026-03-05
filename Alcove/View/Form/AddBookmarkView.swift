@@ -7,7 +7,7 @@ struct AddBookmarkView: View {
 
     var body: some View {
         BookmarkFormView(
-            navigationTitle: "URLを追加",
+            navigationTitle: String(localized: "Add URL"),
             onSave: {
                 viewModel.addBookmark()
                 dismiss()

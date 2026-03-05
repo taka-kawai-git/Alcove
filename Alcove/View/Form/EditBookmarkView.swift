@@ -8,7 +8,7 @@ struct EditBookmarkView: View {
 
     var body: some View {
         BookmarkFormView(
-            navigationTitle: "編集",
+            navigationTitle: String(localized: "Edit"),
             onSave: {
                 viewModel.updateBookmark(item)
                 dismiss()

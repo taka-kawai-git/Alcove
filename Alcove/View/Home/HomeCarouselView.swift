@@ -71,12 +71,12 @@ struct HomeCarouselView: View {
                             Button {
                                 editingItem = item
                             } label: {
-                                Label("編集", systemImage: "pencil")
+                                Label("Edit", systemImage: "pencil")
                             }
                             Button(role: .destructive) {
                                 viewModel.deleteBookmark(item)
                             } label: {
-                                Label("削除", systemImage: "trash")
+                                Label("Delete", systemImage: "trash")
                             }
                         } preview: {
                             BookCardView(

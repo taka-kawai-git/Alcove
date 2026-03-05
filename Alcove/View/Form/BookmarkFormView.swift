@@ -32,7 +32,7 @@ struct BookmarkFormView: View {
     }
 
     private var previewTitle: String {
-        viewModel.inputTitle.isEmpty ? "タイトル" : viewModel.inputTitle
+        viewModel.inputTitle.isEmpty ? String(localized: "Title") : viewModel.inputTitle
     }
 
     private var previewURL: String {
@@ -62,7 +62,7 @@ struct BookmarkFormView: View {
                 }
 
                 Section {
-                    TextField("URLを入力", text: $vm.inputURL)
+                    TextField("Enter URL", text: $vm.inputURL)
                         .focused($focusedField, equals: .url)
                         .keyboardType(.URL)
                         .textContentType(.URL)
@@ -75,19 +75,19 @@ struct BookmarkFormView: View {
                     if viewModel.isFetchingMetadata {
                         HStack {
                             ProgressView()
-                            Text("情報を取得中...")
+                            Text("Fetching info...")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                     } else if !viewModel.inputURL.isEmpty {
-                        Button("URLから情報を取得") {
+                        Button("Fetch info from URL") {
                             viewModel.fetchMetadata()
                         }
                     }
                 }
 
                 Section {
-                    TextField("タイトルを入力", text: $vm.inputTitle)
+                    TextField("Enter title", text: $vm.inputTitle)
                         .focused($focusedField, equals: .title)
                 }
 
@@ -117,7 +117,7 @@ struct BookmarkFormView: View {
                         .padding(.vertical, 8)
                     }
                 } header: {
-                    Text("デザイン")
+                    Text("Design")
                 }
             }
             .formStyle(.grouped)
@@ -128,17 +128,17 @@ struct BookmarkFormView: View {
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("完了") {
+                    Button("Done") {
                         focusedField = nil
                     }
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("キャンセル") {
+                    Button("Cancel") {
                         onCancel()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button("Save") {
                         onSave()
                     }
                     .disabled(viewModel.inputURL.isEmpty || viewModel.inputTitle.isEmpty)
