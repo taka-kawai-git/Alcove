@@ -7,10 +7,12 @@ import UIKit
 @Observable
 final class BookmarkViewModel {
     var bookmarks: [BookmarkItem] = []
+    var categories: [Category] = []
     var inputURL: String = ""
     var inputTitle: String = ""
     var inputOGImageURL: String?
     var selectedDesignStyle: Int = CardDesign.abstractBlur.rawValue
+    var selectedCategory: Category?
     var isFetchingMetadata: Bool = false
 
     private var modelContext: ModelContext
@@ -20,6 +22,7 @@ final class BookmarkViewModel {
     init(modelContext: ModelContext) {
         self.modelContext = modelContext
         fetchBookmarks()
+        fetchCategories()
     }
 
     func fetchBookmarks() {
@@ -41,6 +44,7 @@ final class BookmarkViewModel {
             ogImageURL: inputOGImageURL,
             designStyle: selectedDesignStyle
         )
+        item.category = selectedCategory
         modelContext.insert(item)
         try? modelContext.save()
         resetInput()
@@ -58,6 +62,7 @@ final class BookmarkViewModel {
         inputTitle = ""
         inputOGImageURL = nil
         selectedDesignStyle = CardDesign.abstractBlur.rawValue
+        selectedCategory = nil
         isFetchingMetadata = false
     }
 
@@ -66,6 +71,7 @@ final class BookmarkViewModel {
         inputTitle = item.title
         inputOGImageURL = item.ogImageURL
         selectedDesignStyle = item.designStyle
+        selectedCategory = item.category
     }
 
     func updateBookmark(_ item: BookmarkItem) {
@@ -73,10 +79,40 @@ final class BookmarkViewModel {
         item.title = inputTitle
         item.ogImageURL = inputOGImageURL
         item.designStyle = selectedDesignStyle
+        item.category = selectedCategory
         try? modelContext.save()
         resetInput()
         fetchBookmarks()
     }
+
+    // -------- Category --------
+
+    func fetchCategories() {
+        let descriptor = FetchDescriptor<Category>(
+            sortBy: [SortDescriptor(\.createdAt, order: .forward)]
+        )
+        do {
+            categories = try modelContext.fetch(descriptor)
+        } catch {
+            print("Failed to fetch categories: \(error)")
+        }
+    }
+
+    func addCategory(name: String) {
+        guard !name.isEmpty else { return }
+        let category = Category(name: name)
+        modelContext.insert(category)
+        try? modelContext.save()
+        fetchCategories()
+    }
+
+    func deleteCategory(_ category: Category) {
+        modelContext.delete(category)
+        try? modelContext.save()
+        fetchCategories()
+    }
+
+    // -------- Metadata --------
 
     func fetchMetadata() {
         guard let url = URL(string: inputURL) else { return }

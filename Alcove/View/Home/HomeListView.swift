@@ -4,6 +4,18 @@ import SwiftData
 struct HomeListView: View {
     @Environment(BookmarkViewModel.self) private var viewModel
     @State private var editingItem: BookmarkItem?
+    @State private var selectedCategory: Category?
+
+    private var filteredBookmarks: [BookmarkItem] {
+        guard let category = selectedCategory else {
+            return viewModel.bookmarks
+        }
+        return viewModel.bookmarks.filter { $0.category?.id == category.id }
+    }
+
+    private var navigationTitle: String {
+        selectedCategory?.name ?? String(localized: "All")
+    }
 
     var body: some View {
         Group {
@@ -17,7 +29,50 @@ struct HomeListView: View {
 
             } else {
                 List {
-                        ForEach(viewModel.bookmarks, id: \.id) { item in
+                    // -------- Category Selector --------
+                    Section {
+                        Menu {
+                            Button {
+                                selectedCategory = nil
+                            } label: {
+                                if selectedCategory == nil {
+                                    Label(String(localized: "All"), systemImage: "checkmark")
+                                } else {
+                                    Text(String(localized: "All"))
+                                }
+                            }
+                            ForEach(viewModel.categories) { category in
+                                Button {
+                                    selectedCategory = category
+                                } label: {
+                                    if selectedCategory?.id == category.id {
+                                        Label(category.name, systemImage: "checkmark")
+                                    } else {
+                                        Text(category.name)
+                                    }
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(navigationTitle)
+                                    .font(.title2)
+                                    .fontWeight(.bold)
+                                Image(systemName: "chevron.down")
+                                    .font(.caption)
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .foregroundStyle(.primary)
+                        }
+                        .tint(.primary)
+                        .listRowBackground(Color.appBackground)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
+                    }
+
+                    // -------- Items --------
+                    Section {
+                        ForEach(filteredBookmarks, id: \.id) { item in
                             Button {
                                 if let url = URL(string: item.url) {
                                     UIApplication.shared.open(url)
@@ -67,23 +122,24 @@ struct HomeListView: View {
                         }
                         .onDelete { indexSet in
                             for index in indexSet {
-                                viewModel.deleteBookmark(viewModel.bookmarks[index])
+                                let item = filteredBookmarks[index]
+                                viewModel.deleteBookmark(item)
                             }
                         }
+                    }
                     }
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
                     .background(Color.appBackground)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.appBackground)
-            .sheet(item: $editingItem) { item in
-                EditBookmarkView(item: item)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.appBackground)
+        .sheet(item: $editingItem) { item in
+            EditBookmarkView(item: item)
+        }
     }
-
+}
 
 #Preview {
     HomeListView()

@@ -92,6 +92,15 @@ struct BookmarkFormView: View {
                 }
 
                 Section {
+                    Picker(String(localized: "Category"), selection: $vm.selectedCategory) {
+                        Text(String(localized: "None")).tag(nil as Category?)
+                        ForEach(viewModel.categories) { category in
+                            Text(category.name).tag(category as Category?)
+                        }
+                    }
+                }
+
+                Section {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 16) {
                             ForEach(availableDesigns, id: \.self) { index in

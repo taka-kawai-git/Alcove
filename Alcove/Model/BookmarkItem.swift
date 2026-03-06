@@ -9,6 +9,7 @@ final class BookmarkItem: Identifiable {
     var ogImageURL: String?
     var designStyle: Int
     var createdAt: Date
+    var category: Category?
 
     init(url: String, title: String, ogImageURL: String? = nil, designStyle: Int = 5) {
         self.id = UUID()

@@ -7,7 +7,7 @@ struct AlcoveApp: App {
         WindowGroup {
             HomeViewWrapper()
         }
-        .modelContainer(for: BookmarkItem.self)
+        .modelContainer(for: [BookmarkItem.self, Category.self])
     }
 }
 

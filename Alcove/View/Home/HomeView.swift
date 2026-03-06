@@ -5,6 +5,7 @@ struct HomeView: View {
     @Environment(BookmarkViewModel.self) private var viewModel
     @State private var showingList = false
     @State private var showingAddSheet = false
+    @State private var showingCategorySheet = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -24,6 +25,20 @@ struct HomeView: View {
 
             HStack(spacing: 12) {
                 Spacer()
+
+                // -------- Category Button -------
+
+                Button {
+                    showingCategorySheet = true
+                } label: {
+                    Image(systemName: "folder")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(.white)
+                        .frame(width: 50, height: 50)
+                        .background(Color(white: 0.25))
+                        .clipShape(Circle())
+                        .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
+                }
 
                 // -------- Toggle Button -------
 
@@ -61,6 +76,9 @@ struct HomeView: View {
         }
         .sheet(isPresented: $showingAddSheet) {
             AddBookmarkView()
+        }
+        .sheet(isPresented: $showingCategorySheet) {
+            CategoryManagementView()
         }
     }
 }
