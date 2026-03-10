@@ -17,6 +17,22 @@
         }
       }
     },
+    "Add URL" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URLを追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加网址"
+          }
+        }
+      }
+    },
     "All" : {
       "localizations" : {
         "ja" : {
@@ -33,18 +49,18 @@
         }
       }
     },
-    "Add URL" : {
+    "Cancel" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URLを追加"
+            "value" : "キャンセル"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加网址"
+            "value" : "取消"
           }
         }
       }
@@ -77,22 +93,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分类"
-          }
-        }
-      }
-    },
-    "Cancel" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キャンセル"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "取消"
           }
         }
       }
@@ -320,6 +320,9 @@
           }
         }
       }
+    },
+    "Uncategorized" : {
+
     }
   },
   "version" : "1.0"
