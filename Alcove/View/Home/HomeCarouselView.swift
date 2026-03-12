@@ -3,10 +3,12 @@ import SwiftData
 
 struct HomeCarouselView: View {
     @Environment(BookmarkViewModel.self) private var viewModel
+    @Binding var currentCategory: Category?
     @State private var editingItem: BookmarkItem?
+    @State private var currentGroupIndex: Int?
 
-    /// カテゴリごとにグループ化（未分類は先頭）
-    private var groupedBookmarks: [(category: Category?, bookmarks: [BookmarkItem])] {
+    /// カテゴリごとにグループ化（All → 未分類 → 各カテゴリ）
+    private var groupedBookmarks: [(label: String, bookmarks: [BookmarkItem])] {
         var uncategorized: [BookmarkItem] = []
         var categoryMap: [UUID: (category: Category, bookmarks: [BookmarkItem])] = [:]
 
@@ -18,14 +20,19 @@ struct HomeCarouselView: View {
             }
         }
 
-        var result: [(category: Category?, bookmarks: [BookmarkItem])] = []
+        var result: [(label: String, bookmarks: [BookmarkItem])] = []
+
+        // All（全アイテム）
+        result.append((String(localized: "All"), viewModel.bookmarks))
+
+        // 未分類
         if !uncategorized.isEmpty {
-            result.append((nil, uncategorized))
+            result.append((String(localized: "Uncategorized"), uncategorized))
         }
         // カテゴリは作成順
         for category in viewModel.categories {
             if let entry = categoryMap[category.id] {
-                result.append((entry.category, entry.bookmarks))
+                result.append((entry.category.name, entry.bookmarks))
             }
         }
         return result
@@ -52,6 +59,15 @@ struct HomeCarouselView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.appBackground)
+        .onChange(of: currentGroupIndex) { _, newIndex in
+            guard let index = newIndex,
+                  groupedBookmarks.indices.contains(index) else {
+                currentCategory = nil
+                return
+            }
+            let label = groupedBookmarks[index].label
+            currentCategory = viewModel.categories.first { $0.name == label }
+        }
         .sheet(item: $editingItem) { item in
             EditBookmarkView(item: item)
         }
@@ -63,27 +79,34 @@ struct HomeCarouselView: View {
     /// 縦スナップカルーセル（カテゴリごと）
     private var verticalCarouselView: some View {
         GeometryReader { geometry in
-            let pageHeight = geometry.size.height
+            let pageHeight: CGFloat = 430
+            let spacing: CGFloat = 20
+            let verticalPadding = (geometry.size.height - pageHeight) / 2
 
             ScrollView(.vertical, showsIndicators: false) {
-                LazyVStack(spacing: 0) {
-                    ForEach(Array(groupedBookmarks.enumerated()), id: \.offset) { _, group in
+                LazyVStack(spacing: spacing) {
+                    ForEach(Array(groupedBookmarks.enumerated()), id: \.offset) { index, group in
                         VStack(spacing: 0) {
-                            Text(group.category?.name ?? String(localized: "Uncategorized"))
-                                .font(.title3)
+                            Text(group.label)
+                                .font(.title2)
                                 .fontWeight(.semibold)
-                                .foregroundStyle(.secondary)
-                                .frame(maxWidth: .infinity, alignment: .center)
+                                .foregroundStyle(.primary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 20)
                                 .padding(.bottom, 8)
 
                             horizontalCarousel(items: group.bookmarks, geometry: geometry)
                         }
                         .frame(height: pageHeight)
+                        .id(index)
                     }
                 }
                 .scrollTargetLayout()
+                .padding(.vertical, verticalPadding)
             }
-            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $currentGroupIndex)
+            .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
+            .scrollClipDisabled()
         }
     }
 
@@ -162,6 +185,6 @@ struct HomeCarouselView: View {
 }
 
 #Preview {
-    HomeCarouselView()
+    HomeCarouselView(currentCategory: .constant(nil))
         .environment(BookmarkViewModel(modelContext: try! ModelContainer(for: BookmarkItem.self).mainContext))
 }

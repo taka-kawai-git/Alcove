@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Add" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加"
+          }
+        }
+      }
+    },
     "Add a URL using the + button" : {
       "localizations" : {
         "ja" : {
@@ -97,6 +113,9 @@
         }
       }
     },
+    "Category name" : {
+
+    },
     "Delete" : {
       "localizations" : {
         "ja" : {
@@ -160,6 +179,9 @@
           }
         }
       }
+    },
+    "Edit Category" : {
+
     },
     "Enter category name" : {
       "localizations" : {
@@ -322,7 +344,36 @@
       }
     },
     "Uncategorized" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分類"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分类"
+          }
+        }
+      }
+    },
+    "You can add up to %lld categories (more coming in a future update)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリは%lld個まで追加できます（今後のアップデートで拡張予定）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多可添加%lld个分类（将在未来更新中扩展）"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

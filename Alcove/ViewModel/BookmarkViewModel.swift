@@ -106,6 +106,13 @@ final class BookmarkViewModel {
         fetchCategories()
     }
 
+    func renameCategory(_ category: Category, to newName: String) {
+        guard !newName.isEmpty else { return }
+        category.name = newName
+        try? modelContext.save()
+        fetchCategories()
+    }
+
     func deleteCategory(_ category: Category) {
         modelContext.delete(category)
         try? modelContext.save()

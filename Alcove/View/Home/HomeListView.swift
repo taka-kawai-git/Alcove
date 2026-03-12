@@ -3,10 +3,15 @@ import SwiftData
 
 struct HomeListView: View {
     @Environment(BookmarkViewModel.self) private var viewModel
+    @Binding var currentCategory: Category?
     @State private var editingItem: BookmarkItem?
     @State private var selectedCategory: Category?
+    @State private var showUncategorized = false
 
     private var filteredBookmarks: [BookmarkItem] {
+        if showUncategorized {
+            return viewModel.bookmarks.filter { $0.category == nil }
+        }
         guard let category = selectedCategory else {
             return viewModel.bookmarks
         }
@@ -14,7 +19,10 @@ struct HomeListView: View {
     }
 
     private var navigationTitle: String {
-        selectedCategory?.name ?? String(localized: "All")
+        if showUncategorized {
+            return String(localized: "Uncategorized")
+        }
+        return selectedCategory?.name ?? String(localized: "All")
     }
 
     var body: some View {
@@ -34,18 +42,33 @@ struct HomeListView: View {
                         Menu {
                             Button {
                                 selectedCategory = nil
+                                showUncategorized = false
+                                currentCategory = nil
                             } label: {
-                                if selectedCategory == nil {
+                                if selectedCategory == nil && !showUncategorized {
                                     Label(String(localized: "All"), systemImage: "checkmark")
                                 } else {
                                     Text(String(localized: "All"))
                                 }
                             }
+                            Button {
+                                selectedCategory = nil
+                                showUncategorized = true
+                                currentCategory = nil
+                            } label: {
+                                if showUncategorized {
+                                    Label(String(localized: "Uncategorized"), systemImage: "checkmark")
+                                } else {
+                                    Text(String(localized: "Uncategorized"))
+                                }
+                            }
                             ForEach(viewModel.categories) { category in
                                 Button {
                                     selectedCategory = category
+                                    showUncategorized = false
+                                    currentCategory = category
                                 } label: {
-                                    if selectedCategory?.id == category.id {
+                                    if selectedCategory?.id == category.id && !showUncategorized {
                                         Label(category.name, systemImage: "checkmark")
                                     } else {
                                         Text(category.name)
@@ -142,6 +165,6 @@ struct HomeListView: View {
 }
 
 #Preview {
-    HomeListView()
+    HomeListView(currentCategory: .constant(nil))
         .environment(BookmarkViewModel(modelContext: try! ModelContainer(for: BookmarkItem.self).mainContext))
 }
