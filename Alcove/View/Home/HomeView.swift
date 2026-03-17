@@ -27,31 +27,59 @@ private extension View {
     }
 }
 
+private enum DisplayMode: CaseIterable {
+    case carouselLarge
+    case carouselSmall
+    case list
+
+    var icon: String {
+        switch self {
+        case .carouselLarge: return "square.stack"
+        case .carouselSmall: return "square.grid.2x2"
+        case .list: return "list.bullet"
+        }
+    }
+
+    var next: DisplayMode {
+        let all = Self.allCases
+        let index = all.firstIndex(of: self)!
+        return all[(index + 1) % all.count]
+    }
+}
+
 struct HomeView: View {
     @Environment(BookmarkViewModel.self) private var viewModel
-    @State private var showingList = false
+    @State private var displayMode: DisplayMode = .carouselLarge
     @State private var showingAddSheet = false
     @State private var showingCategorySheet = false
+    @State private var showingPaywall = false
     @State private var currentCategory: Category?
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            if showingList {
-                
-                // -------- HomeListView -------
-
-                HomeListView(currentCategory: $currentCategory)
-                    .transition(.opacity)
-            } else {
-
-                // -------- HomeCarouselView -------
-
+            switch displayMode {
+            case .carouselLarge:
                 HomeCarouselView(currentCategory: $currentCategory)
+                    .transition(.opacity)
+            case .carouselSmall:
+                HomeCarouselViewSmall(currentCategory: $currentCategory)
+                    .transition(.opacity)
+            case .list:
+                HomeListView(currentCategory: $currentCategory)
                     .transition(.opacity)
             }
 
             HStack(spacing: 12) {
                 Spacer()
+
+                // -------- Pro Button -------
+
+                Button {
+                    showingPaywall = true
+                } label: {
+                    Image(systemName: "crown")
+                        .glassButton()
+                }
 
                 // -------- Category Button -------
 
@@ -66,11 +94,10 @@ struct HomeView: View {
 
                 Button {
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        showingList.toggle()
+                        displayMode = displayMode.next
                     }
                 } label: {
-                    Image(systemName: showingList ? "square.stack" : "list.bullet")
-                        .rotationEffect(showingList ? .degrees(90) : .degrees(0))
+                    Image(systemName: displayMode.next.icon)
                         .glassButton()
                 }
 
@@ -86,6 +113,9 @@ struct HomeView: View {
             }
             .padding(.trailing, 20)
             .padding(.bottom, 24)
+        }
+        .sheet(isPresented: $showingPaywall) {
+            PaywallView()
         }
         .sheet(isPresented: $showingAddSheet) {
             AddBookmarkView()

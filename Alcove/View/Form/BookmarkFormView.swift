@@ -21,7 +21,7 @@ struct BookmarkFormView: View {
     /// デザインセレクターに表示する選択肢（全デザイン + OGP画像がある場合はそれも含む）
     private var availableDesigns: [Int] {
         var designs = CardDesign.allCases
-            .filter { $0.rawValue >= CardDesign.abstractBlur.rawValue && $0 != .ogImage && $0 != .ogImageClear }
+            .filter { $0 != .ogImage && $0 != .ogImageClear }
             .map(\.rawValue)
         if hasOGImage {
             // OGP画像あり: Clear版→Blur版の順で先頭に追加
@@ -71,6 +71,17 @@ struct BookmarkFormView: View {
                         .onSubmit {
                             viewModel.fetchMetadata()
                         }
+                        .overlay(alignment: .trailing) {
+                            if !viewModel.inputURL.isEmpty {
+                                Button {
+                                    viewModel.inputURL = ""
+                                } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .foregroundStyle(.secondary)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
 
                     if viewModel.isFetchingMetadata {
                         HStack {
@@ -89,6 +100,17 @@ struct BookmarkFormView: View {
                 Section {
                     TextField("Enter title", text: $vm.inputTitle)
                         .focused($focusedField, equals: .title)
+                        .overlay(alignment: .trailing) {
+                            if !viewModel.inputTitle.isEmpty {
+                                Button {
+                                    viewModel.inputTitle = ""
+                                } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .foregroundStyle(.secondary)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
                 }
 
                 Section {

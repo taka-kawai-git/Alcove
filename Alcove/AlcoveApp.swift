@@ -1,8 +1,16 @@
 import SwiftUI
 import SwiftData
+import RevenueCat
 
 @main
 struct AlcoveApp: App {
+    // TODO: Replace with your actual RevenueCat API key
+    private static let revenueCatAPIKey = "appl_CiHuTFIANJZxzbFbsmmMdAXqVrZ"
+
+    init() {
+        Purchases.configure(withAPIKey: Self.revenueCatAPIKey)
+    }
+
     var body: some Scene {
         WindowGroup {
             HomeViewWrapper()
