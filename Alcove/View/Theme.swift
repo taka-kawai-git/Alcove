@@ -16,5 +16,12 @@ extension Color {
                 : UIColor(red: 0.91, green: 0.94, blue: 0.98, alpha: 1)
         }
     )
+    static let paywallBackground = Color(
+        UIColor { trait in
+            trait.userInterfaceStyle == .dark
+                ? .black
+                : .white
+        }
+    )
     static let blurCardUnderlayer = Color(red: 0.3, green: 0.3, blue: 0.3)
 }

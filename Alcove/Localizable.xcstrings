@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "3つのサムネイルデザイン" : {
+
+    },
     "Add" : {
       "localizations" : {
         "ja" : {
@@ -82,7 +85,6 @@
       }
     },
     "Anthology Pro" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -97,6 +99,15 @@
           }
         }
       }
+    },
+    "Anthology Pro を見る" : {
+
+    },
+    "Anthology Proにアップグレードするとさまざまな追加機能ができます" : {
+
+    },
+    "Anthologyはお気に入りの記事やコンテンツのリンクを美しくコレクションできるブックマークアプリです" : {
+
     },
     "Cancel" : {
       "localizations" : {
@@ -476,7 +487,11 @@
         }
       }
     },
+    "Restore" : {
+
+    },
     "Restore Purchases" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -659,7 +674,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anthology Proで\n無限のカテゴリを\n作成しよう"
+            "value" : "Anthology Proで\n無制限のカテゴリを"
           }
         },
         "zh-Hans" : {
@@ -671,6 +686,9 @@
       }
     },
     "Unlock unlimited categories" : {
+
+    },
+    "xxxxx" : {
 
     },
     "You can add up to %lld categories" : {
@@ -688,6 +706,21 @@
           }
         }
       }
+    },
+    "アートのようなブックマーク体験を" : {
+
+    },
+    "カテゴリで整理" : {
+
+    },
+    "カテゴリを作成してブックマークを整理しましょう" : {
+
+    },
+    "リンクサムネイルを①リンク先の画像、②画像のぼかしデザイン、③プリセットのデザインから選ぶことができます" : {
+
+    },
+    "始める" : {
+
     }
   },
   "version" : "1.0"

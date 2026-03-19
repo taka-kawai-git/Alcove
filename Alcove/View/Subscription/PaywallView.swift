@@ -13,9 +13,9 @@ struct PaywallView: View {
     private var headerFontName: String {
         let langCode = Locale.current.language.languageCode?.identifier
         switch langCode {
-        case "ja": return "HiraMinProN-W6"
+        case "ja": return "NotoSansKannada-Bold"
         case "zh": return "STSongti-SC-Bold"
-        default:   return "HoeflerText-Black"
+        default:   return "Rockwell-Bold"
         }
     }
 
@@ -29,125 +29,104 @@ struct PaywallView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                Color.appBackground.ignoresSafeArea()
+            VStack(spacing: 0) {
+                // MARK: - Header
+                headerSection
 
-                ScrollView {
-                    VStack(spacing: 24) {
+                // MARK: - Content
+                VStack(spacing: 14) {
+                    // Feature List
+                    VStack(alignment: .leading, spacing: 10) {
+                        featureRow("Unlimited categories", icon: "checkmark")
+                        featureRow("More design templates", icon: "checkmark")
+                        featureRow("xxxxx", icon: "checkmark")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 40)
+                    .padding(.top, -22)
+                    .padding(.bottom, 8)
 
-                        // MARK: - Header
-                        GeometryReader { geo in
-                            let safeTop = geo.safeAreaInsets.top
-                            ZStack(alignment: .bottomLeading) {
-                                Image("paywall_header")
-                                    .resizable()
-                                    .scaledToFill()
-                                    .frame(width: geo.size.width, height: 260 + safeTop)
-                                    .clipped()
-
-                                Text("Unlock unlimited\ncategories with\nAnthology Pro")
-                                    .font(.custom(headerFontName, size: 28))
-                                    .lineSpacing(4)
-                                    .foregroundStyle(.white)
-                                    .shadow(color: .black.opacity(0.5), radius: 4, x: 0, y: 2)
-                                    .padding(.horizontal, 24)
-                                    .padding(.bottom, 24)
+                    // Plan Selection
+                    VStack(spacing: 14) {
+                        if vm.monthlyPackage != nil {
+                            PlanCard(
+                                label: "Monthly",
+                                price: vm.monthlyPackage!.localizedPriceString,
+                                isSelected: selectedPlan == .monthly
+                            ) {
+                                selectedPlan = .monthly
                             }
                         }
-                        .frame(height: 260)
-                        .clipped()
-                        .ignoresSafeArea(edges: .top)
 
-                        // MARK: - Feature List
-                        VStack(alignment: .leading, spacing: 14) {
-                            featureRow("Unlimited categories", icon: "folder.fill")
-                            featureRow("More design templates", icon: "paintpalette.fill")
-                        }
-                        .padding(.horizontal, 24)
-                        .padding(.top, 8)
-
-                        // MARK: - Plan Selection
-                        VStack(spacing: 12) {
-                            if vm.monthlyPackage != nil {
-                                PlanCard(
-                                    label: "Monthly",
-                                    price: vm.monthlyPackage!.localizedPriceString,
-                                    isSelected: selectedPlan == .monthly
-                                ) {
-                                    selectedPlan = .monthly
-                                }
-                            }
-
-                            if vm.annualPackage != nil {
-                                PlanCard(
-                                    label: "Annual",
-                                    price: vm.annualPackage!.localizedPriceString,
-                                    badge: "Save 20%",
-                                    isSelected: selectedPlan == .annual
-                                ) {
-                                    selectedPlan = .annual
-                                }
-                            }
-
-                            if vm.lifetimePackage != nil {
-                                PlanCard(
-                                    label: "Lifetime",
-                                    price: vm.lifetimePackage!.localizedPriceString,
-                                    isSelected: selectedPlan == .lifetime
-                                ) {
-                                    selectedPlan = .lifetime
-                                }
+                        if vm.annualPackage != nil {
+                            PlanCard(
+                                label: "Annual",
+                                price: vm.annualPackage!.localizedPriceString,
+                                badge: "Save 20%",
+                                isSelected: selectedPlan == .annual
+                            ) {
+                                selectedPlan = .annual
                             }
                         }
-                        .padding(.horizontal, 24)
 
-                        // MARK: - Purchase Button
-                        Button {
-                            guard let pkg = selectedPackage else { return }
-                            Task { await vm.purchase(pkg) }
-                        } label: {
-                            Text("Subscribe Now")
-                                .font(.headline)
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 16)
-                                .background(
-                                    LinearGradient(
-                                        colors: [Color(red: 0.45, green: 0.35, blue: 0.65), Color(red: 0.35, green: 0.25, blue: 0.55)],
-                                        startPoint: .leading,
-                                        endPoint: .trailing
-                                    )
+                        if vm.lifetimePackage != nil {
+                            PlanCard(
+                                label: "Lifetime",
+                                price: vm.lifetimePackage!.localizedPriceString,
+                                isSelected: selectedPlan == .lifetime
+                            ) {
+                                selectedPlan = .lifetime
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 2)
+
+                    // Purchase Button
+                    Button {
+                        guard let pkg = selectedPackage else { return }
+                        Task { await vm.purchase(pkg) }
+                    } label: {
+                        Text("Subscribe Now")
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                            .background(
+                                LinearGradient(
+                                    colors: [Color(red: 0.45, green: 0.35, blue: 0.65), Color(red: 0.35, green: 0.25, blue: 0.55)],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
                                 )
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        }
-                        .padding(.horizontal, 24)
-                        .disabled(selectedPackage == nil)
+                            )
+                            .clipShape(Capsule())
+                    }
+                    .padding(.horizontal, 24)
+                    .disabled(selectedPackage == nil)
 
-                        // MARK: - Restore
-                        Button("Restore Purchases") {
+                    if let error = vm.errorMessage {
+                        Text(error)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                            .padding(.horizontal, 24)
+                    }
+
+                    // Restore & Legal
+                    HStack(spacing: 16) {
+                        Button("Restore") {
                             Task { await vm.restore() }
                         }
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-
-                        if let error = vm.errorMessage {
-                            Text(error)
-                                .font(.caption)
-                                .foregroundStyle(.red)
-                                .padding(.horizontal, 24)
-                        }
-
-                        // MARK: - Legal
-                        HStack(spacing: 16) {
-                            Link("Terms of Use", destination: URL(string: "https://example.com/terms")!)
-                            Link("Privacy Policy", destination: URL(string: "https://example.com/privacy")!)
-                        }
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .padding(.bottom, 32)
+                        Link("Terms of Use", destination: URL(string: "https://example.com/terms")!)
+                        Link("Privacy Policy", destination: URL(string: "https://example.com/privacy")!)
                     }
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
                 }
-
+                .frame(maxHeight: .infinity)
+            }
+            .background(Color.paywallBackground)
+            .ignoresSafeArea(edges: .top)
+            .overlay {
                 if vm.isLoading {
                     Color.black.opacity(0.3).ignoresSafeArea()
                     ProgressView()
@@ -164,6 +143,7 @@ struct PaywallView: View {
                             .font(.system(size: 14, weight: .bold))
                             .foregroundStyle(.primary)
                     }
+                    .tint(.primary)
                 }
             }
             .task {
@@ -175,12 +155,51 @@ struct PaywallView: View {
         }
     }
 
+    // MARK: - Header
+
+    private var headerSection: some View {
+        ZStack(alignment: .bottomLeading) {
+            GeometryReader { geo in
+                Image("DiagnalHome")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
+            }
+
+            // Gradient fade: transparent at top → paywallBackground at bottom
+            LinearGradient(
+                stops: [
+                    .init(color: Color.paywallBackground.opacity(0), location: 0),
+                    .init(color: Color.paywallBackground.opacity(0), location: 0.3),
+                    .init(color: Color.paywallBackground.opacity(0.3), location: 0.55),
+                    .init(color: Color.paywallBackground.opacity(0.7), location: 0.75),
+                    .init(color: Color.paywallBackground, location: 0.9)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+
+            // Text positioned in the fade area
+            Text("Unlock unlimited\ncategories with\nAnthology Pro")
+                .font(.custom(headerFontName, size: 28))
+                .lineSpacing(4)
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 20)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 300)
+        .clipped()
+    }
+
     // MARK: - Subviews
 
     private func featureRow(_ text: LocalizedStringKey, icon: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .foregroundStyle(Color(red: 0.45, green: 0.35, blue: 0.65))
+                .fontWeight(.bold)
+                .foregroundStyle(.green)
                 .frame(width: 24)
             Text(text)
                 .font(.body)
@@ -242,8 +261,8 @@ private struct PlanCard: View {
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .stroke(
-                                isSelected ? Color(red: 0.45, green: 0.35, blue: 0.65) : Color.white.opacity(0.2),
-                                lineWidth: isSelected ? 2 : 0.5
+                                isSelected ? Color(red: 0.45, green: 0.35, blue: 0.65) : Color.primary.opacity(0.15),
+                                lineWidth: isSelected ? 2 : 1
                             )
                     )
             )

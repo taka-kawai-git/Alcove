@@ -5,7 +5,7 @@ private extension View {
     func glassButton() -> some View {
         self
             .font(.system(size: 18, weight: .medium))
-            .foregroundStyle(.white)
+            .foregroundStyle(.primary)
             .frame(width: 50, height: 50)
             .background(
                 Circle()
@@ -111,6 +111,7 @@ struct HomeView: View {
                         .glassButton()
                 }
             }
+            .buttonStyle(.plain)
             .padding(.trailing, 20)
             .padding(.bottom, 24)
         }

@@ -59,10 +59,9 @@ struct HomeCarouselViewSmall: View {
         ScrollView(.vertical, showsIndicators: false) {
             LazyVStack(alignment: .leading, spacing: 14) {
                 ForEach(Array(groupedBookmarks.enumerated()), id: \.offset) { _, group in
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 0) {
                         Text(group.label)
-                            .font(.subheadline)
-                            .fontWeight(.semibold)
+                            .font(.headline)
                             .foregroundStyle(.primary)
                             .padding(.horizontal, 20)
 
@@ -91,7 +90,7 @@ struct HomeCarouselViewSmall: View {
                             url: item.url,
                             designStyle: item.designStyle,
                             ogImageURL: item.ogImageURL,
-                            size: .extraSmall
+                            size: .small
                         )
                     }
                     .buttonStyle(.plain)
@@ -113,14 +112,16 @@ struct HomeCarouselViewSmall: View {
                             url: item.url,
                             designStyle: item.designStyle,
                             ogImageURL: item.ogImageURL,
-                            size: .large
+                            size: .medium
                         )
                     }
                 }
             }
             .padding(.horizontal, 20)
+            .padding(.vertical, 10)
         }
-        .frame(height: 90)
+        .scrollClipDisabled()
+        .frame(height: 170)
     }
 }
 

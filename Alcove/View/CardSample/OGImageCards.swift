@@ -51,7 +51,7 @@ struct OGImageCard: View {
 
     @ViewBuilder
     private var backgroundImage: some View {
-        AsyncImage(url: URL(string: ogImageURL)) { phase in
+        CachedAsyncImage(url: URL(string: ogImageURL)) { phase in
             switch phase {
             case .success(let image):
                 image
@@ -132,7 +132,7 @@ struct OGImageClearCard: View {
 
     @ViewBuilder
     private var backgroundImage: some View {
-        AsyncImage(url: URL(string: ogImageURL)) { phase in
+        CachedAsyncImage(url: URL(string: ogImageURL)) { phase in
             switch phase {
             case .success(let image):
                 image

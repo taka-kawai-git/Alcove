@@ -22,10 +22,14 @@ struct AlcoveApp: App {
 struct HomeViewWrapper: View {
     @Environment(\.modelContext) private var modelContext
     @State private var viewModel: BookmarkViewModel?
+    @AppStorage("hasCompletedTutorial") private var hasCompletedTutorial = false
 
     var body: some View {
         Group {
-            if let viewModel {
+            // DEBUG: チュートリアルを常に表示するには if true { に変更
+            if !hasCompletedTutorial {
+                TutorialView()
+            } else if let viewModel {
                 HomeView()
                     .environment(viewModel)
             } else {
