@@ -1,10 +1,6 @@
 import SwiftUI
 import RevenueCat
 
-private enum PlanType: Hashable {
-    case monthly, annual, lifetime
-}
-
 struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var vm = SubscriptionViewModel.shared
@@ -15,7 +11,7 @@ struct PaywallView: View {
         switch langCode {
         case "ja": return "NotoSansKannada-Bold"
         case "zh": return "STSongti-SC-Bold"
-        default:   return "Rockwell-Bold"
+        default:   return "HoeflerText-Black"
         }
     }
 
@@ -29,22 +25,21 @@ struct PaywallView: View {
 
     var body: some View {
         NavigationStack {
+            // 端末設定に戻したい場合は下の .preferredColorScheme(.dark) を削除してください
             VStack(spacing: 0) {
                 // MARK: - Header
                 headerSection
 
                 // MARK: - Content
-                VStack(spacing: 14) {
+                VStack(spacing: 28) {
                     // Feature List
                     VStack(alignment: .leading, spacing: 10) {
                         featureRow("Unlimited categories", icon: "checkmark")
                         featureRow("More design templates", icon: "checkmark")
-                        featureRow("xxxxx", icon: "checkmark")
+                        featureRow("and more (coming soon)", icon: "checkmark")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 40)
-                    .padding(.top, -22)
-                    .padding(.bottom, 8)
 
                     // Plan Selection
                     VStack(spacing: 14) {
@@ -52,7 +47,10 @@ struct PaywallView: View {
                             PlanCard(
                                 label: "Monthly",
                                 price: vm.monthlyPackage!.localizedPriceString,
-                                isSelected: selectedPlan == .monthly
+                                badge: vm.currentPlan == .monthly ? "Current Plan" : nil,
+                                isCurrentPlan: vm.currentPlan == .monthly,
+                                isSelected: selectedPlan == .monthly,
+                                isDisabled: !vm.canPurchase(.monthly)
                             ) {
                                 selectedPlan = .monthly
                             }
@@ -62,8 +60,10 @@ struct PaywallView: View {
                             PlanCard(
                                 label: "Annual",
                                 price: vm.annualPackage!.localizedPriceString,
-                                badge: "Save 20%",
-                                isSelected: selectedPlan == .annual
+                                badge: vm.currentPlan == .annual ? "Current Plan" : "Save 20%",
+                                isCurrentPlan: vm.currentPlan == .annual,
+                                isSelected: selectedPlan == .annual,
+                                isDisabled: !vm.canPurchase(.annual)
                             ) {
                                 selectedPlan = .annual
                             }
@@ -73,67 +73,94 @@ struct PaywallView: View {
                             PlanCard(
                                 label: "Lifetime",
                                 price: vm.lifetimePackage!.localizedPriceString,
-                                isSelected: selectedPlan == .lifetime
+                                badge: vm.currentPlan == .lifetime ? "Current Plan" : nil,
+                                isCurrentPlan: vm.currentPlan == .lifetime,
+                                isSelected: selectedPlan == .lifetime,
+                                isDisabled: !vm.canPurchase(.lifetime)
                             ) {
                                 selectedPlan = .lifetime
                             }
                         }
                     }
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 2)
 
-                    // Purchase Button
-                    Button {
-                        guard let pkg = selectedPackage else { return }
-                        Task { await vm.purchase(pkg) }
-                    } label: {
-                        Text("Subscribe Now")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(
-                                LinearGradient(
-                                    colors: [Color(red: 0.45, green: 0.35, blue: 0.65), Color(red: 0.35, green: 0.25, blue: 0.55)],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .clipShape(Capsule())
-                    }
-                    .padding(.horizontal, 24)
-                    .disabled(selectedPackage == nil)
-
-                    if let error = vm.errorMessage {
-                        Text(error)
-                            .font(.caption)
-                            .foregroundStyle(.red)
+                    // Purchase Button + loading overlay (badges remain above this layer)
+                    ZStack {
+                        VStack(spacing: 14) {
+                            Button {
+                                guard let pkg = selectedPackage else { return }
+                                Task { await vm.purchase(pkg) }
+                            } label: {
+                                Text(vm.currentPlan == .lifetime
+                                     ? String(localized: "買い切りプランで購入済み")
+                                     : vm.currentPlan == nil
+                                         ? (selectedPlan == .lifetime
+                                            ? String(localized: "購入する")
+                                            : String(localized: "7日間無料で始める"))
+                                         : String(localized: "プランをアップデートする"))
+                                    .font(.headline)
+                                    .foregroundStyle(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 16)
+                                    .background(
+                                        vm.currentPlan == .lifetime
+                                            ? AnyShapeStyle(Color.themeAccentDisabled)
+                                            : AnyShapeStyle(Color.themeAccentGradient)
+                                    )
+                                    .clipShape(Capsule())
+                            }
                             .padding(.horizontal, 24)
-                    }
+                            .disabled(vm.currentPlan == .lifetime || selectedPackage == nil || !vm.canPurchase(selectedPlan))
 
-                    // Restore & Legal
-                    HStack(spacing: 16) {
-                        Button("Restore") {
-                            Task { await vm.restore() }
+                            if let error = vm.errorMessage {
+                                Text(error)
+                                    .font(.caption)
+                                    .foregroundStyle(.red)
+                                    .padding(.horizontal, 24)
+                            }
+
+                            // Restore & Legal
+                            HStack(spacing: 16) {
+                                Button("Restore") {
+                                    Task { await vm.restore() }
+                                }
+                                Link("Terms of Use", destination: URL(string: "https://anthology-68c49.web.app/terms-of-use/")!)
+                                Link("Privacy Policy", destination: URL(string: "https://anthology-68c49.web.app/privacy-policy/")!)
+                            }
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+
+                            #if DEBUG
+                            Button("🧪 Reset RC Identity") {
+                                Task {
+                                    let newID = "debug-\(UUID().uuidString)"
+                                    do {
+                                        let (_, _) = try await Purchases.shared.logIn(newID)
+                                        await vm.refreshStatus()
+                                        await vm.loadOfferings()
+                                    } catch {
+                                        print("RC logIn error: \(error)")
+                                    }
+                                }
+                            }
+                            .font(.caption2)
+                            .foregroundStyle(.orange)
+                            #endif
                         }
-                        Link("Terms of Use", destination: URL(string: "https://example.com/terms")!)
-                        Link("Privacy Policy", destination: URL(string: "https://example.com/privacy")!)
+
+                        if vm.isLoading {
+                            Color.black.opacity(0.3)
+                                .ignoresSafeArea()
+                            ProgressView()
+                                .tint(.white)
+                                .scaleEffect(1.3)
+                        }
                     }
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
                 }
-                .frame(maxHeight: .infinity)
+                .frame(maxHeight: .infinity, alignment: .top)
             }
             .background(Color.paywallBackground)
             .ignoresSafeArea(edges: .top)
-            .overlay {
-                if vm.isLoading {
-                    Color.black.opacity(0.3).ignoresSafeArea()
-                    ProgressView()
-                        .tint(.white)
-                        .scaleEffect(1.3)
-                }
-            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -149,16 +176,14 @@ struct PaywallView: View {
             .task {
                 await vm.loadOfferings()
             }
-            .onChange(of: vm.isPremium) { _, isPremium in
-                if isPremium { dismiss() }
-            }
         }
+        .preferredColorScheme(.dark)
     }
 
     // MARK: - Header
 
     private var headerSection: some View {
-        ZStack(alignment: .bottomLeading) {
+        ZStack(alignment: .bottom) {
             GeometryReader { geo in
                 Image("DiagnalHome")
                     .resizable()
@@ -171,10 +196,11 @@ struct PaywallView: View {
             LinearGradient(
                 stops: [
                     .init(color: Color.paywallBackground.opacity(0), location: 0),
-                    .init(color: Color.paywallBackground.opacity(0), location: 0.3),
-                    .init(color: Color.paywallBackground.opacity(0.3), location: 0.55),
-                    .init(color: Color.paywallBackground.opacity(0.7), location: 0.75),
-                    .init(color: Color.paywallBackground, location: 0.9)
+                    .init(color: Color.paywallBackground.opacity(0.2), location: 0.12),
+                    .init(color: Color.paywallBackground.opacity(0.5), location: 0.3),
+                    .init(color: Color.paywallBackground.opacity(0.7), location: 0.6),
+                    // .init(color: Color.paywallBackground.opacity(0.8), location: 0.9),
+                    .init(color: Color.paywallBackground, location: 0.95)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -182,9 +208,11 @@ struct PaywallView: View {
 
             // Text positioned in the fade area
             Text("Unlock unlimited\ncategories with\nAnthology Pro")
-                .font(.custom(headerFontName, size: 28))
+                .font(.custom(headerFontName, size: 36))
+                .multilineTextAlignment(.center)
                 .lineSpacing(4)
                 .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, 24)
                 .padding(.bottom, 20)
         }
@@ -197,9 +225,9 @@ struct PaywallView: View {
 
     private func featureRow(_ text: LocalizedStringKey, icon: String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon)
+            Image(systemName: "checkmark")
                 .fontWeight(.bold)
-                .foregroundStyle(.green)
+                .foregroundStyle(Color.themeAccentLight)
                 .frame(width: 24)
             Text(text)
                 .font(.body)
@@ -213,36 +241,50 @@ private struct PlanCard: View {
     let label: LocalizedStringKey
     let price: String
     var badge: LocalizedStringKey? = nil
+    var isCurrentPlan: Bool = false
     let isSelected: Bool
+    var isDisabled: Bool = false
     let action: () -> Void
+
+    private var accentColor: Color { Color.themeAccentLight }
+
+    /// 通貨記号を小さく、数字部分を大きく表示
+    private var priceLabel: Text {
+        let digits = CharacterSet.decimalDigits.union(CharacterSet(charactersIn: ".,"))
+        if let firstDigit = price.unicodeScalars.firstIndex(where: { digits.contains($0) }), firstDigit > price.startIndex {
+            let symbol = String(price[price.startIndex..<firstDigit])
+            let amount = String(price[firstDigit...])
+            return Text(symbol).font(.caption) + Text(amount).font(.headline)
+        }
+        return Text(price).font(.headline)
+    }
 
     var body: some View {
         Button(action: action) {
             HStack {
                 // Selection indicator
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isSelected ? Color(red: 0.45, green: 0.35, blue: 0.65) : .secondary)
+                    .foregroundStyle(isDisabled ? Color.secondary.opacity(0.4) : (isSelected ? accentColor : .secondary))
                     .font(.title3)
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(label)
                             .font(.headline)
+                            .foregroundStyle(isDisabled ? Color.secondary.opacity(0.4) : .primary)
 
                         if let badge {
                             Text(badge)
                                 .font(.caption2.bold())
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.white)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(
                                     Capsule()
                                         .fill(
-                                            LinearGradient(
-                                                colors: [Color(red: 0.45, green: 0.35, blue: 0.65), Color(red: 0.35, green: 0.25, blue: 0.55)],
-                                                startPoint: .leading,
-                                                endPoint: .trailing
-                                            )
+                                            isDisabled
+                                            ? Color.secondary.opacity(0.3)
+                                            : Color.themeAccentLight
                                         )
                                 )
                         }
@@ -251,8 +293,8 @@ private struct PlanCard: View {
 
                 Spacer()
 
-                Text(price)
-                    .font(.headline)
+                priceLabel
+                    .foregroundStyle(isDisabled ? Color.secondary.opacity(0.4) : .primary)
             }
             .padding()
             .background(
@@ -261,13 +303,15 @@ private struct PlanCard: View {
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .stroke(
-                                isSelected ? Color(red: 0.45, green: 0.35, blue: 0.65) : Color.primary.opacity(0.15),
-                                lineWidth: isSelected ? 2 : 1
+                                isDisabled ? Color.primary.opacity(0.08) : (isSelected || isCurrentPlan ? Color.themeAccentLight : Color.primary.opacity(0.15)),
+                                lineWidth: (isCurrentPlan || isSelected) ? 2 : 1
                             )
                     )
             )
+            .opacity(isDisabled && !isCurrentPlan ? 0.6 : 1)
         }
         .buttonStyle(.plain)
+        .disabled(isDisabled)
     }
 }
 

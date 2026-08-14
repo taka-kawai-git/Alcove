@@ -1,7 +1,49 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "🧪 Reset RC Identity" : {
+
+    },
     "3つのサムネイルデザイン" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 Thumbnail Designs"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3种缩略图设计"
+          }
+        }
+      }
+    },
+    "7日間無料で始める" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Free 7-Day Trial"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7日間無料で始める"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始7天免费试用"
+          }
+        }
+      }
+    },
+    "Abstract Blur" : {
 
     },
     "Add" : {
@@ -68,6 +110,22 @@
         }
       }
     },
+    "and more (coming soon)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他多数（予定）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以及更多（即将推出）"
+          }
+        }
+      }
+    },
     "Annual" : {
       "localizations" : {
         "ja" : {
@@ -101,12 +159,70 @@
       }
     },
     "Anthology Pro を見る" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View Anthology Pro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "了解Anthology Pro"
+          }
+        }
+      }
     },
     "Anthology Proにアップグレードするとさまざまな追加機能ができます" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upgrade to Anthology Pro to unlock a variety of additional features."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "升级到Anthology Pro即可解锁各种附加功能"
+          }
+        }
+      }
     },
-    "Anthologyはお気に入りの記事やコンテンツのリンクを美しくコレクションできるブックマークアプリです" : {
+    "Anthologyはお気に入りの記事やコンテンツを美しくブックマークできるアプリです" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anthology is an app that lets you beautifully bookmark your favorite articles and content."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anthology是一款可以精美收藏你喜爱的文章和内容的书签应用"
+          }
+        }
+      }
+    },
+    "Anthologyへようこそ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to Anthology"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "欢迎使用Anthology"
+          }
+        }
+      }
+    },
+    "Blur Export" : {
 
     },
     "Cancel" : {
@@ -124,6 +240,12 @@
           }
         }
       }
+    },
+    "Carousel (Large)" : {
+
+    },
+    "Carousel (Small)" : {
+
     },
     "Categories" : {
       "localizations" : {
@@ -159,6 +281,25 @@
     },
     "Category name" : {
 
+    },
+    "Choose which layouts cycle when you tap the toggle button." : {
+
+    },
+    "Current Plan" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のプラン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前方案"
+          }
+        }
+      }
     },
     "Custom themes" : {
       "extractionState" : "stale",
@@ -208,6 +349,12 @@
           }
         }
       }
+    },
+    "Developer" : {
+
+    },
+    "Display" : {
+
     },
     "Done" : {
       "localizations" : {
@@ -292,6 +439,9 @@
         }
       }
     },
+    "Export Blur Presets" : {
+
+    },
     "Fetch info from URL" : {
       "localizations" : {
         "ja" : {
@@ -320,6 +470,25 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在获取信息..."
+          }
+        }
+      }
+    },
+    "Free" : {
+
+    },
+    "I agree to the [Terms of Use](https://anthology-68c49.web.app/terms-of-use/) and [Privacy Policy](https://anthology-68c49.web.app/privacy-policy/)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[利用規約](https://anthology-68c49.web.app/terms-of-use/)と[プライバシーポリシー](https://anthology-68c49.web.app/privacy-policy/)に同意します"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我同意[使用条款](https://anthology-68c49.web.app/terms-of-use/)和[隐私政策](https://anthology-68c49.web.app/privacy-policy/)"
           }
         }
       }
@@ -356,6 +525,9 @@
           }
         }
       }
+    },
+    "List" : {
+
     },
     "Monthly" : {
       "localizations" : {
@@ -471,6 +643,9 @@
         }
       }
     },
+    "Plan" : {
+
+    },
     "Privacy Policy" : {
       "localizations" : {
         "ja" : {
@@ -486,6 +661,9 @@
           }
         }
       }
+    },
+    "Pro" : {
+
     },
     "Restore" : {
 
@@ -539,7 +717,11 @@
         }
       }
     },
+    "Settings" : {
+
+    },
     "Subscribe Now" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -570,6 +752,9 @@
           }
         }
       }
+    },
+    "Tap to export" : {
+
     },
     "Terms of Use" : {
       "localizations" : {
@@ -688,7 +873,24 @@
     "Unlock unlimited categories" : {
 
     },
-    "xxxxx" : {
+    "Upgrade" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップグレード"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "升级方案"
+          }
+        }
+      }
+    },
+    "Upgrade to unlock everything." : {
 
     },
     "You can add up to %lld categories" : {
@@ -708,19 +910,205 @@
       }
     },
     "アートのようなブックマーク体験を" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bookmark experience like art"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如艺术般的书签体验"
+          }
+        }
+      }
     },
     "カテゴリで整理" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organize with Categories"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用分类整理"
+          }
+        }
+      }
     },
     "カテゴリを作成してブックマークを整理しましょう" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create categories to organize your bookmarks."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建分类来整理你的书签吧"
+          }
+        }
+      }
+    },
+    "プランをアップデートする" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Plan"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランをアップデートする"
+          }
+        }
+      }
     },
     "リンクサムネイルを①リンク先の画像、②画像のぼかしデザイン、③プリセットのデザインから選ぶことができます" : {
-
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a link thumbnail from: (1) the link's image, (2) a blurred image design, or (3) a preset design."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以从①链接图片、②模糊图片设计、③预设设计中选择链接缩略图"
+          }
+        }
+      }
+    },
+    "リンク先のサムネイル、サムネイルのブラー画像、またはプリセットされたデザインからえらぶことができます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose from the link's thumbnail, a blurred version of it, or a preset design"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可从链接缩略图、缩略图的模糊版本或预设设计中选择"
+          }
+        }
+      }
+    },
+    "リンク先の画像やテンプレートからデザインを選ぶことができます" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a design from link images or templates"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从链接图片或模板中选择设计"
+          }
+        }
+      }
     },
     "始める" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Started"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始使用"
+          }
+        }
+      }
+    },
+    "美しいサムネイルを設定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beautiful Thumbnails"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精美的缩略图"
+          }
+        }
+      }
+    },
+    "豊富なデザイン" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rich Designs"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "丰富的设计"
+          }
+        }
+      }
+    },
+    "買い切りプランで購入済み" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lifetime Plan Purchased"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い切りプランで購入済み"
+          }
+        }
+      }
+    },
+    "購入する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入する"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

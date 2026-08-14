@@ -7,14 +7,25 @@ struct OGImageCard: View {
     let domain: String
     let ogImageURL: String
     let size: BookCardSize
+    let bookmarkID: UUID?
+
+    @State private var cachedImage: UIImage?
+
+    init(title: String, domain: String, ogImageURL: String, size: BookCardSize, bookmarkID: UUID? = nil) {
+        self.title = title
+        self.domain = domain
+        self.ogImageURL = ogImageURL
+        self.size = size
+        self.bookmarkID = bookmarkID
+        let initial = bookmarkID.flatMap { BlurImageCache.loadCached(for: $0) }
+        self._cachedImage = State(initialValue: initial)
+    }
 
     var body: some View {
-        // 先に画像をカードサイズでクリップし、その上にテキストをoverlay
         backgroundImage
             .frame(width: size.width, height: size.height)
             .clipped()
             .overlay {
-                // 暗めのオーバーレイ
                 LinearGradient(
                     stops: [
                         .init(color: .black.opacity(0.2), location: 0),
@@ -47,10 +58,25 @@ struct OGImageCard: View {
                 }
                 .padding(size.textPadding)
             }
+            .task(id: cacheTaskKey) {
+                await ensureBaked()
+            }
     }
 
     @ViewBuilder
     private var backgroundImage: some View {
+        if let cachedImage {
+            Image(uiImage: cachedImage)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+        } else {
+            dynamicBlurBackground
+                .drawingGroup()
+        }
+    }
+
+    @ViewBuilder
+    private var dynamicBlurBackground: some View {
         CachedAsyncImage(url: URL(string: ogImageURL)) { phase in
             switch phase {
             case .success(let image):
@@ -78,6 +104,25 @@ struct OGImageCard: View {
             colors: [Color(red: 0.15, green: 0.15, blue: 0.2), Color(red: 0.08, green: 0.08, blue: 0.12)],
             startPoint: .topLeading, endPoint: .bottomTrailing
         )
+    }
+
+    private var cacheTaskKey: String {
+        "\(bookmarkID?.uuidString ?? "nil")_\(ogImageURL)"
+    }
+
+    private func ensureBaked() async {
+        guard let bookmarkID else { return }
+
+        // 編集後など、別プロセス/裏で焼成が完了している可能性があるので再チェック
+        if let fresh = BlurImageCache.loadCached(for: bookmarkID) {
+            self.cachedImage = fresh
+            return
+        }
+
+        self.cachedImage = nil
+        if let img = await BlurImageCache.bake(bookmarkID: bookmarkID, ogImageURLString: ogImageURL) {
+            self.cachedImage = img
+        }
     }
 }
 

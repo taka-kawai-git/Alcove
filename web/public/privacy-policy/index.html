@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy | Anthology</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      font-size: 15px;
+      line-height: 1.8;
+      color: #333;
+      background: #fff;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 56px 24px 80px;
+    }
+
+    /* ── Language switcher ── */
+    .lang-switcher {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      background: #f0f0f0;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+      z-index: 100;
+    }
+    .lang-switcher button {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #888;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .lang-switcher button.active {
+      background: #fff;
+      color: #333;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 32px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin: 0;
+      text-align: center;
+    }
+
+    header p {
+      font-size: 13px;
+      color: #888;
+      margin: 0;
+    }
+
+    /* ── Content ── */
+    section {
+      margin-bottom: 32px;
+    }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      margin: 16px 0 4px;
+    }
+
+    p, li {
+      font-size: 14px;
+      color: #555;
+      margin: 0 0 6px;
+    }
+
+    ul {
+      padding-left: 20px;
+      margin: 4px 0;
+    }
+
+    .note {
+      background: #f5f5f5;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid #e5e5e5;
+      font-size: 13px;
+      color: #aaa;
+      text-align: center;
+    }
+
+    /* ── i18n ── */
+    [data-lang] { display: none; }
+    .lang-ja [data-lang="ja"] { display: block; }
+    .lang-en [data-lang="en"] { display: block; }
+    /* inline spans */
+    span[data-lang] { display: none; }
+    .lang-ja span[data-lang="ja"] { display: inline; }
+    .lang-en span[data-lang="en"] { display: inline; }
+  </style>
+</head>
+<body class="lang-en">
+
+<div class="lang-switcher">
+  <button onclick="setLang('ja')">日本語</button>
+  <button class="active" onclick="setLang('en')">English</button>
+</div>
+
+<header>
+  <h1>
+    <span data-lang="ja">Anthology プライバシーポリシー</span>
+    <span data-lang="en">Anthology Privacy Policy</span>
+  </h1>
+  <p>
+    <span data-lang="ja">最終更新日：2026年4月20日</span>
+    <span data-lang="en">Last updated: April 20, 2026</span>
+  </p>
+</header>
+
+<!-- ==================== JAPANESE ==================== -->
+<div data-lang="ja">
+
+  <section>
+    <p>Anthology（以下「本アプリ」）は、ユーザーのプライバシーを尊重し、個人情報の保護に努めます。本ポリシーでは、本アプリにおける情報の取り扱いについて説明します。</p>
+  </section>
+
+  <section>
+    <h2>1. 取得する情報</h2>
+    <h3>（1）ユーザーが入力する情報</h3>
+    <p>以下の情報はユーザーの端末内にのみ保存されます。開発者が外部サーバーで収集することはありません。</p>
+    <ul>
+      <li>ブックマークとして登録されたURL</li>
+      <li>URLから取得されるタイトル、説明文、サムネイル画像（OGP情報等）</li>
+    </ul>
+    <h3>（2）自動的に取得される情報</h3>
+    <p>本アプリは、氏名・メールアドレス等の個人を特定する情報を取得しません。ただし、以下の場合に限り外部サービスが情報を処理することがあります。</p>
+    <h3>a. サムネイル生成時</h3>
+    <p>URL入力時に対象ウェブサイトへのアクセスが発生します。この際、ユーザーのIPアドレスが対象サイトに送信される場合があります。</p>
+    <h3>b. 課金機能利用時</h3>
+    <p>アプリ内課金はAppleの決済システムを通じて処理されます。購入情報・トランザクション情報はAppleおよびRevenueCatにより管理されます。本アプリ開発者がApple ID等の個人情報を直接取得することはありません。</p>
+  </section>
+
+  <section>
+    <h2>2. 情報の利用目的</h2>
+    <p>取得した情報は、以下の目的にのみ利用されます。</p>
+    <ul>
+      <li>ブックマークの保存・表示・整理</li>
+      <li>URLからのサムネイル生成および表示</li>
+      <li>課金状態の確認および有料機能の提供</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. 情報の保存と管理</h2>
+    <p>ユーザーデータ（ブックマーク等）は、原則としてユーザーの端末内にのみ保存されます。開発者がこれらのデータを外部サーバーに保存・収集することはありません。端末内のデータはiOSの標準的なセキュリティ機構により保護されます。</p>
+  </section>
+
+  <section>
+    <h2>4. 第三者への提供</h2>
+    <p>本アプリは、以下の場合を除き、ユーザー情報を第三者に提供しません。</p>
+    <ul>
+      <li>法令に基づく場合</li>
+      <li>ユーザーの同意がある場合</li>
+      <li>課金処理の目的に限定した範囲でのApple・RevenueCatへの提供</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>5. 外部サービスの利用</h2>
+    <p>本アプリでは以下の外部サービスを利用しています。それぞれのプライバシーポリシーもあわせてご確認ください。</p>
+    <ul>
+      <li>Apple（アプリ内課金）</li>
+      <li>RevenueCat（課金管理・購入履歴の処理）</li>
+    </ul>
+    <div class="note">RevenueCatはサービスの性質上、購入履歴やデバイス識別情報を処理する場合があります。</div>
+  </section>
+
+  <section>
+    <h2>6. 将来的な機能拡張について</h2>
+    <p>将来的にブックマークの共有機能等の実装を検討しています。その際、ユーザーデータを外部サーバーに送信・保存する機能が追加される可能性があります。</p>
+    <div class="note">重要な変更を行う場合は、実施前にアプリ内通知またはリリースノートにて事前告知します。</div>
+  </section>
+
+  <section>
+    <h2>7. セキュリティ</h2>
+    <p>本アプリはユーザーデータを外部サーバーに送信しないため、通信経路上のリスクは最小限です。端末内のデータはiOSのサンドボックス等の標準的なセキュリティ機構により保護されます。</p>
+  </section>
+
+  <section>
+    <h2>8. プライバシーポリシーの変更</h2>
+    <p>本ポリシーは、法令の改正や機能追加等に応じて変更されることがあります。ユーザーへの影響が大きい変更については、実施前にアプリ内または配布ページにて事前告知します。変更後のポリシーは、本ページに掲載された時点で効力を生じます。</p>
+  </section>
+
+  <section>
+    <h2>9. お問い合わせ</h2>
+    <p>本ポリシーに関するお問い合わせは、以下までご連絡ください。</p>
+    <p>メールアドレス：<strong>（連絡先メールアドレスを記載）</strong></p>
+  </section>
+
+</div>
+
+<!-- ==================== ENGLISH ==================== -->
+<div data-lang="en">
+
+  <section>
+    <p>Anthology (the "App") respects your privacy and is committed to protecting your personal information. This policy explains how the App handles information.</p>
+  </section>
+
+  <section>
+    <h2>1. Information We Collect</h2>
+    <h3>(1) Information you provide</h3>
+    <p>The following information is stored only on your device. It is never collected by the developer on external servers.</p>
+    <ul>
+      <li>URLs saved as bookmarks</li>
+      <li>Titles, descriptions, and thumbnail images retrieved from those URLs (OGP data, etc.)</li>
+    </ul>
+    <h3>(2) Automatically collected information</h3>
+    <p>The App does not collect personally identifiable information such as your name or email address. However, third-party services may process information in the following cases.</p>
+    <h3>a. Thumbnail generation</h3>
+    <p>When you enter a URL, the App accesses the target website to retrieve OGP data. Your IP address may be sent to that website as part of this request.</p>
+    <h3>b. In-app purchases</h3>
+    <p>Purchases are processed through Apple's payment system. Purchase and transaction information is managed by Apple and RevenueCat. The developer does not directly access your Apple ID or other personal information.</p>
+  </section>
+
+  <section>
+    <h2>2. How We Use Information</h2>
+    <p>Collected information is used solely for the following purposes.</p>
+    <ul>
+      <li>Saving, displaying, and organizing bookmarks</li>
+      <li>Generating and displaying thumbnails from URLs</li>
+      <li>Verifying purchase status and providing paid features</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. Data Storage and Management</h2>
+    <p>User data (bookmarks, etc.) is stored only on your device. The developer does not store or collect this data on external servers. Data on your device is protected by iOS's standard security mechanisms.</p>
+  </section>
+
+  <section>
+    <h2>4. Sharing with Third Parties</h2>
+    <p>The App does not share your information with third parties except in the following cases.</p>
+    <ul>
+      <li>When required by law</li>
+      <li>With your consent</li>
+      <li>With Apple and RevenueCat, strictly limited to the purpose of processing purchases</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>5. Third-Party Services</h2>
+    <p>The App uses the following third-party services. Please review their respective privacy policies for details.</p>
+    <ul>
+      <li>Apple (in-app purchases)</li>
+      <li>RevenueCat (subscription management and purchase history processing)</li>
+    </ul>
+    <div class="note">RevenueCat may process purchase history and device identifiers as part of its service.</div>
+  </section>
+
+  <section>
+    <h2>6. Future Features</h2>
+    <p>We are considering adding bookmark sharing and other features in the future. Such additions may require sending or storing user data on external servers.</p>
+    <div class="note">We will notify users in advance via in-app notifications or release notes before making any significant changes.</div>
+  </section>
+
+  <section>
+    <h2>7. Security</h2>
+    <p>Because the App does not transmit user data to external servers, the risk of interception in transit is minimal. Data stored on your device is protected by iOS standard security mechanisms, including app sandboxing.</p>
+  </section>
+
+  <section>
+    <h2>8. Changes to This Policy</h2>
+    <p>This policy may be updated to reflect changes in law or new features. For significant changes that affect users, we will provide advance notice through the App or its distribution page. Updated policies take effect upon publication on this page.</p>
+  </section>
+
+  <section>
+    <h2>9. Contact</h2>
+    <p>For questions about this policy, please contact us at:</p>
+    <p>Email: <strong>(Enter contact email address)</strong></p>
+  </section>
+
+</div>
+
+<footer>
+  <p>© Anthology. All rights reserved.</p>
+</footer>
+
+<script>
+  function setLang(lang) {
+    document.body.className = 'lang-' + lang;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.lang-switcher button').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent.trim() === (lang === 'ja' ? '日本語' : 'English'));
+    });
+  }
+</script>
+
+</body>
+</html>

@@ -8,6 +8,7 @@ struct BookCardView: View {
     let designStyle: Int
     var ogImageURL: String? = nil
     var size: BookCardSize = .large
+    var bookmarkID: UUID? = nil
 
     private var domain: String {
         URL(string: url)?.host ?? url
@@ -22,7 +23,7 @@ struct BookCardView: View {
     var body: some View {
         Group {
             if designStyle == CardDesign.ogImage.rawValue, hasValidOGImage {
-                OGImageCard(title: title, domain: domain, ogImageURL: ogImageURL!, size: size)
+                OGImageCard(title: title, domain: domain, ogImageURL: ogImageURL!, size: size, bookmarkID: bookmarkID)
             } else if designStyle == CardDesign.ogImageClear.rawValue, hasValidOGImage {
                 OGImageClearCard(title: title, domain: domain, ogImageURL: ogImageURL!, size: size)
             } else {
@@ -31,7 +32,7 @@ struct BookCardView: View {
         }
         .frame(width: size.width, height: size.height)
         .clipShape(RoundedRectangle(cornerRadius: size.cornerRadius))
-        .shadow(color: .black.opacity(0.25), radius: size.shadowRadius, x: 2, y: 4)
+//        .shadow(color: .black.opacity(0.25), radius: size.shadowRadius, x: 2, y: 4)
     }
 
     @ViewBuilder
@@ -39,6 +40,12 @@ struct BookCardView: View {
         let design = CardDesign(rawValue: designStyle)
         if let blurStyle = design?.blurGradientStyle {
             blurStyle.cardView(title: title, domain: domain, size: size)
+        } else if let fluidStyle = design?.fluidImageStyle {
+            fluidStyle.cardView(title: title, domain: domain, size: size)
+        } else if let geometricStyle = design?.geometricImageStyle {
+            geometricStyle.cardView(title: title, domain: domain, size: size)
+        } else if let marbleStyle = design?.marbleImageStyle {
+            marbleStyle.cardView(title: title, domain: domain, size: size)
         } else if design == .abstractBlur {
             AbstractBlurCard(title: title, domain: domain, size: size)
         } else {
@@ -71,15 +78,69 @@ enum CardDesign: Int, CaseIterable {
     case blurOceanVivid = 11
     case blurArcticIce = 12
     case blurElectricStorm = 13
+    // Fluid Image (5種)
+    case fluidBlack = 14
+    case fluidBlue = 15
+    case fluidGreen = 16
+    case fluidPurple = 17
+    case fluidRed = 18
+    // Geometric Image (5種)
+    case geometric1 = 19
+    case geometric2 = 20
+    case geometric3 = 21
+    case geometric4 = 22
+    case geometric5 = 23
+    // Marble Image (5種)
+    case marble1 = 24
+    case marble2 = 25
+    case marble3 = 26
+    case marble4 = 27
+    case marble5 = 28
 
 //    static func classicTheme(for style: Int) -> ClassicBookTheme {
 //        ClassicBookTheme.allThemes[style % ClassicBookTheme.allThemes.count]
 //    }
 
+    /// 無料プランで使えるデザイン（abstractBlur + OGP 2種 + Blur Gradient 6種 = 計9枚）
+    var isFree: Bool {
+        switch self {
+        case .abstractBlur, .ogImage, .ogImageClear,
+             .blurSunsetEmber, .blurRoseQuartz, .blurLavenderMist,
+             .blurOceanVivid, .blurArcticIce, .blurElectricStorm:
+            return true
+        default:
+            return false
+        }
+    }
+
     /// designStyle Int から対応する BlurGradientStyle を返す（8〜13）
     var blurGradientStyle: BlurGradientStyle? {
         if rawValue >= 8, rawValue <= 13 {
             return BlurGradientStyle(rawValue: rawValue - 8)
+        }
+        return nil
+    }
+
+    /// designStyle Int から対応する FluidImageStyle を返す（14〜18）
+    var fluidImageStyle: FluidImageStyle? {
+        if rawValue >= 14, rawValue <= 18 {
+            return FluidImageStyle(rawValue: rawValue - 14)
+        }
+        return nil
+    }
+
+    /// designStyle Int から対応する GeometricImageStyle を返す（19〜23）
+    var geometricImageStyle: GeometricImageStyle? {
+        if rawValue >= 19, rawValue <= 23 {
+            return GeometricImageStyle(rawValue: rawValue - 19)
+        }
+        return nil
+    }
+
+    /// designStyle Int から対応する MarbleImageStyle を返す（24〜28）
+    var marbleImageStyle: MarbleImageStyle? {
+        if rawValue >= 24, rawValue <= 28 {
+            return MarbleImageStyle(rawValue: rawValue - 24)
         }
         return nil
     }

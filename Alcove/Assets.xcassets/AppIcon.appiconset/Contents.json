@@ -1,7 +1,7 @@
 {
   "images" : [
     {
-      "filename" : "logo.001.png",
+      "filename" : "logo.007.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -13,7 +13,7 @@
           "value" : "dark"
         }
       ],
-      "filename" : "logo.002.png",
+      "filename" : "logo.008.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -25,7 +25,7 @@
           "value" : "tinted"
         }
       ],
-      "filename" : "logo.001 1.png",
+      "filename" : "logo.007 1.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"

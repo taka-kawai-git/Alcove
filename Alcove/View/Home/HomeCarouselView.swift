@@ -3,36 +3,39 @@ import SwiftData
 
 struct HomeCarouselView: View {
     @Environment(BookmarkViewModel.self) private var viewModel
+    @StateObject private var subscriptionVM = SubscriptionViewModel.shared
     @Binding var currentCategory: Category?
     @State private var editingItem: BookmarkItem?
-    @State private var currentGroupIndex: Int?
+    @State private var currentGroupKey: BookmarkGroup.Key?
 
-    /// カテゴリごとにグループ化（All → 未分類 → 各カテゴリ）
-    private var groupedBookmarks: [(label: String, bookmarks: [BookmarkItem])] {
+    private var groups: [BookmarkGroup] {
+        let lockedIDs = subscriptionVM.entitlements.lockedCategoryIDs(in: viewModel.categories)
+
         var uncategorized: [BookmarkItem] = []
-        var categoryMap: [UUID: (category: Category, bookmarks: [BookmarkItem])] = [:]
+        var categoryMap: [UUID: [BookmarkItem]] = [:]
 
         for item in viewModel.bookmarks {
             if let category = item.category {
-                categoryMap[category.id, default: (category, [])].bookmarks.append(item)
+                categoryMap[category.id, default: []].append(item)
             } else {
                 uncategorized.append(item)
             }
         }
 
-        var result: [(label: String, bookmarks: [BookmarkItem])] = []
+        var result: [BookmarkGroup] = []
+        result.append(BookmarkGroup(key: .all, label: String(localized: "All"), bookmarks: viewModel.bookmarks, isLocked: false))
 
-        // All（全アイテム）
-        result.append((String(localized: "All"), viewModel.bookmarks))
-
-        // 未分類
         if !uncategorized.isEmpty {
-            result.append((String(localized: "Uncategorized"), uncategorized))
+            result.append(BookmarkGroup(key: .uncategorized, label: String(localized: "Uncategorized"), bookmarks: uncategorized, isLocked: false))
         }
-        // カテゴリは作成順
         for category in viewModel.categories {
-            if let entry = categoryMap[category.id] {
-                result.append((entry.category.name, entry.bookmarks))
+            if let items = categoryMap[category.id] {
+                result.append(BookmarkGroup(
+                    key: .category(category.id),
+                    label: category.name,
+                    bookmarks: items,
+                    isLocked: lockedIDs.contains(category.id)
+                ))
             }
         }
         return result
@@ -40,33 +43,23 @@ struct HomeCarouselView: View {
 
     var body: some View {
         Group {
-
-            // -------- No Items --------
-
             if viewModel.bookmarks.isEmpty {
                 BookmarkEmptyStateView()
-
-            // -------- Single group: show without vertical scroll --------
-
-            } else if groupedBookmarks.count <= 1 {
+            } else if groups.count <= 1 {
                 singleCarouselView(items: viewModel.bookmarks)
-
-            // -------- Multiple groups: vertical snap carousel --------
-
             } else {
                 verticalCarouselView
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.appBackground)
-        .onChange(of: currentGroupIndex) { _, newIndex in
-            guard let index = newIndex,
-                  groupedBookmarks.indices.contains(index) else {
+        .onChange(of: currentGroupKey) { _, newKey in
+            switch newKey {
+            case .category(let id):
+                currentCategory = viewModel.categories.first { $0.id == id }
+            default:
                 currentCategory = nil
-                return
             }
-            let label = groupedBookmarks[index].label
-            currentCategory = viewModel.categories.first { $0.name == label }
         }
         .sheet(item: $editingItem) { item in
             EditBookmarkView(item: item)
@@ -84,27 +77,34 @@ struct HomeCarouselView: View {
             let verticalPadding = (geometry.size.height - pageHeight) / 2
 
             ScrollView(.vertical, showsIndicators: false) {
-                LazyVStack(spacing: spacing) {
-                    ForEach(Array(groupedBookmarks.enumerated()), id: \.offset) { index, group in
+                VStack(spacing: spacing) {
+                    ForEach(groups) { group in
                         VStack(spacing: 0) {
-                            Text(group.label)
-                                .font(.title2)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(.primary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, 20)
-                                .padding(.bottom, 8)
+                            HStack(spacing: 4) {
+                                Text(group.label)
+                                    .font(.title2)
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(.primary)
+                                if group.isLocked {
+                                    Image(systemName: "lock.fill")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 20)
+                            .padding(.bottom, 8)
 
-                            horizontalCarousel(items: group.bookmarks, geometry: geometry)
+                            horizontalCarousel(items: group.bookmarks, isLocked: group.isLocked)
                         }
                         .frame(height: pageHeight)
-                        .id(index)
+                        .id(group.key)
                     }
                 }
                 .scrollTargetLayout()
                 .padding(.vertical, verticalPadding)
             }
-            .scrollPosition(id: $currentGroupIndex)
+            .scrollPosition(id: $currentGroupKey)
             .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
             .scrollClipDisabled()
         }
@@ -112,76 +112,114 @@ struct HomeCarouselView: View {
 
     /// 単一グループ時（従来と同じ横カルーセルのみ）
     private func singleCarouselView(items: [BookmarkItem]) -> some View {
-        GeometryReader { geometry in
-            horizontalCarousel(items: items, geometry: geometry)
-                .frame(maxHeight: .infinity)
-        }
+        horizontalCarousel(items: items)
+            .frame(maxHeight: .infinity)
     }
 
     /// 横カルーセル（共通部品）
-    private func horizontalCarousel(items: [BookmarkItem], geometry: GeometryProxy) -> some View {
-        let cardWidth: CGFloat = 240
-        let spacing: CGFloat = 20
-        let horizontalPadding = (geometry.size.width - cardWidth) / 2
-        let screenCenter = geometry.frame(in: .global).midX
+    private func horizontalCarousel(items: [BookmarkItem], isLocked: Bool = false) -> some View {
+        GeometryReader { geometry in
+            let cardWidth: CGFloat = 240
+            let spacing: CGFloat = 20
+            let horizontalPadding = (geometry.size.width - cardWidth) / 2
 
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: spacing) {
-                ForEach(items, id: \.id) { item in
-                    Button {
-                        if let url = URL(string: item.url) {
-                            UIApplication.shared.open(url)
-                        }
-                    } label: {
-                        BookCardView(
-                            title: item.title,
-                            url: item.url,
-                            designStyle: item.designStyle,
-                            ogImageURL: item.ogImageURL,
-                            size: .large
-                        )
-                    }
-                    .buttonStyle(.plain)
-                    .contentShape(.interaction, RoundedRectangle(cornerRadius: 16))
-                    .visualEffect { content, proxy in
-                        let frame = proxy.frame(in: .global)
-                        let cardCenter = frame.midX
-                        let distance = abs(cardCenter - screenCenter)
-                        let maxDistance: CGFloat = cardWidth + spacing
-                        let progress = min(distance / maxDistance, 1.0)
-                        return content
-                            .scaleEffect(1.0 - 0.15 * progress)
-                            .opacity(1.0 - 0.4 * progress)
-                    }
-                    .contextMenu {
-                        Button {
-                            editingItem = item
-                        } label: {
-                            Label("Edit", systemImage: "pencil")
-                        }
-                        Button(role: .destructive) {
-                            viewModel.deleteBookmark(item)
-                        } label: {
-                            Label("Delete", systemImage: "trash")
-                        }
-                    } preview: {
-                        BookCardView(
-                            title: item.title,
-                            url: item.url,
-                            designStyle: item.designStyle,
-                            ogImageURL: item.ogImageURL,
-                            size: .large
-                        )
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: spacing) {
+                    ForEach(items, id: \.id) { item in
+                        cardView(item: item, isLocked: isLocked)
+                            .scrollTransition(.interactive, axis: .horizontal) { content, phase in
+                                let progress = min(abs(phase.value), 1.0)
+                                return content
+                                    .scaleEffect(1.0 - 0.15 * progress)
+                                    .opacity(1.0 - 0.4 * progress)
+                            }
                     }
                 }
+                .scrollTargetLayout()
+                .padding(.horizontal, horizontalPadding)
             }
-            .scrollTargetLayout()
-            .padding(.horizontal, horizontalPadding)
+            .scrollTargetBehavior(.viewAligned)
+            .scrollClipDisabled()
+            .frame(height: 380)
         }
-        .scrollTargetBehavior(.viewAligned)
-        .scrollClipDisabled()
         .frame(height: 380)
     }
+
+    @ViewBuilder
+    private func cardView(item: BookmarkItem, isLocked: Bool) -> some View {
+        let card = BookCardView(
+            title: item.title,
+            url: item.url,
+            designStyle: item.designStyle,
+            ogImageURL: item.ogImageURL,
+            size: .large,
+            bookmarkID: item.id
+        )
+
+        if isLocked {
+            card
+                .overlay {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(Color.black.opacity(0.45))
+                        Image(systemName: "lock.fill")
+                            .font(.largeTitle)
+                            .foregroundStyle(.white)
+                    }
+                }
+        } else {
+            Button {
+                if let url = URL(string: item.url) {
+                    UIApplication.shared.open(url)
+                }
+            } label: {
+                card
+            }
+            .buttonStyle(.plain)
+            .contentShape(.interaction, RoundedRectangle(cornerRadius: 16))
+            .contextMenu {
+                Button {
+                    editingItem = item
+                } label: {
+                    Label("Edit", systemImage: "pencil")
+                }
+                Button(role: .destructive) {
+                    viewModel.deleteBookmark(item)
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
+            } preview: {
+                BookCardView(
+                    title: item.title,
+                    url: item.url,
+                    designStyle: item.designStyle,
+                    ogImageURL: item.ogImageURL,
+                    size: .large,
+                    bookmarkID: item.id
+                )
+            }
+        }
+    }
+
+
+}
+
+
+// MARK: - BookmarkGroup
+
+struct BookmarkGroup: Identifiable {
+    enum Key: Hashable {
+        case all
+        case uncategorized
+        case category(UUID)
+    }
+
+    let key: Key
+    let label: String
+    let bookmarks: [BookmarkItem]
+    let isLocked: Bool
+
+    var id: Key { key }
 }
 
 #Preview {

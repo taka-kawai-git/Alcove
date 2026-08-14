@@ -11,10 +11,8 @@ struct CategoryManagementView: View {
     @State private var showPaywall = false
     @FocusState private var isTextFieldFocused: Bool
 
-    private let maxCategoryCount = 10
-
     private var isAtLimit: Bool {
-        !subscriptionVM.isPremium && viewModel.categories.count >= maxCategoryCount
+        !subscriptionVM.entitlements.canAddCategory(currentCount: viewModel.categories.count)
     }
 
     var body: some View {
@@ -23,7 +21,7 @@ struct CategoryManagementView: View {
                 Section {
                     if isAtLimit {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(String(localized: "You can add up to \(maxCategoryCount) categories"))
+                            Text(String(localized: "You can add up to \(Entitlements.freeCategoryLimit) categories"))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                             Text("Subscribe to Pro for unlimited categories")
@@ -34,7 +32,7 @@ struct CategoryManagementView: View {
                             } label: {
                                 Label("Unlock unlimited categories", systemImage: "crown.fill")
                                     .font(.subheadline.bold())
-                                    .foregroundStyle(.orange)
+                                    .foregroundStyle(Color.themeAccentLight)
                             }
                         }
                     } else {
@@ -60,19 +58,28 @@ struct CategoryManagementView: View {
                         Text(String(localized: "No categories yet"))
                             .foregroundStyle(.secondary)
                     } else {
+                        let lockedCategoryIDs = subscriptionVM.entitlements.lockedCategoryIDs(in: viewModel.categories)
                         ForEach(viewModel.categories) { category in
+                            let isLocked = lockedCategoryIDs.contains(category.id)
                             HStack {
                                 Text(category.name)
+                                    .foregroundStyle(isLocked ? .secondary : .primary)
                                 Spacer()
-                                Button {
-                                    editingCategory = category
-                                    editingName = category.name
-                                } label: {
-                                    Image(systemName: "pencil")
+                                if isLocked {
+                                    Image(systemName: "lock.fill")
                                         .foregroundStyle(.secondary)
+                                } else {
+                                    Button {
+                                        editingCategory = category
+                                        editingName = category.name
+                                    } label: {
+                                        Image(systemName: "pencil")
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .buttonStyle(.plain)
                                 }
-                                .buttonStyle(.plain)
                             }
+                            .deleteDisabled(false)
                         }
                         .onDelete { indexSet in
                             for index in indexSet {

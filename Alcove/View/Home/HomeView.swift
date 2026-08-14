@@ -27,33 +27,32 @@ private extension View {
     }
 }
 
-private enum DisplayMode: CaseIterable {
-    case carouselLarge
-    case carouselSmall
-    case list
-
-    var icon: String {
-        switch self {
-        case .carouselLarge: return "square.stack"
-        case .carouselSmall: return "square.grid.2x2"
-        case .list: return "list.bullet"
-        }
-    }
-
-    var next: DisplayMode {
-        let all = Self.allCases
-        let index = all.firstIndex(of: self)!
-        return all[(index + 1) % all.count]
-    }
-}
-
 struct HomeView: View {
     @Environment(BookmarkViewModel.self) private var viewModel
+    @AppStorage(DisplayMode.carouselLarge.storageKey) private var isCarouselLargeEnabled = true
+    @AppStorage(DisplayMode.carouselSmall.storageKey) private var isCarouselSmallEnabled = true
+    @AppStorage(DisplayMode.list.storageKey) private var isListEnabled = true
     @State private var displayMode: DisplayMode = .carouselLarge
     @State private var showingAddSheet = false
-    @State private var showingCategorySheet = false
-    @State private var showingPaywall = false
+    @State private var showingSettings = false
     @State private var currentCategory: Category?
+
+    private var enabledModes: [DisplayMode] {
+        let modes = DisplayMode.allCases.filter { mode in
+            switch mode {
+            case .carouselLarge: return isCarouselLargeEnabled
+            case .carouselSmall: return isCarouselSmallEnabled
+            case .list:          return isListEnabled
+            }
+        }
+        return modes.isEmpty ? [.carouselLarge] : modes
+    }
+
+    private var nextMode: DisplayMode {
+        let all = enabledModes
+        let index = all.firstIndex(of: displayMode) ?? -1
+        return all[(index + 1) % all.count]
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -70,34 +69,25 @@ struct HomeView: View {
             }
 
             HStack(spacing: 12) {
+                // -------- Settings Button -------
+
+                Button {
+                    showingSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
+                        .glassButton()
+                }
+
                 Spacer()
-
-                // -------- Pro Button -------
-
-                Button {
-                    showingPaywall = true
-                } label: {
-                    Image(systemName: "crown")
-                        .glassButton()
-                }
-
-                // -------- Category Button -------
-
-                Button {
-                    showingCategorySheet = true
-                } label: {
-                    Image(systemName: "folder")
-                        .glassButton()
-                }
 
                 // -------- Toggle Button -------
 
                 Button {
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        displayMode = displayMode.next
+                        displayMode = nextMode
                     }
                 } label: {
-                    Image(systemName: displayMode.next.icon)
+                    Image(systemName: nextMode.icon)
                         .glassButton()
                 }
 
@@ -112,17 +102,25 @@ struct HomeView: View {
                 }
             }
             .buttonStyle(.plain)
-            .padding(.trailing, 20)
+            .padding(.horizontal, 20)
             .padding(.bottom, 24)
-        }
-        .sheet(isPresented: $showingPaywall) {
-            PaywallView()
         }
         .sheet(isPresented: $showingAddSheet) {
             AddBookmarkView()
         }
-        .sheet(isPresented: $showingCategorySheet) {
-            CategoryManagementView()
+        .sheet(isPresented: $showingSettings) {
+            SettingsView()
+        }
+        .onAppear { syncDisplayModeWithEnabled() }
+        .onChange(of: isCarouselLargeEnabled) { _, _ in syncDisplayModeWithEnabled() }
+        .onChange(of: isCarouselSmallEnabled) { _, _ in syncDisplayModeWithEnabled() }
+        .onChange(of: isListEnabled) { _, _ in syncDisplayModeWithEnabled() }
+    }
+
+    private func syncDisplayModeWithEnabled() {
+        let modes = enabledModes
+        if !modes.contains(displayMode), let first = modes.first {
+            displayMode = first
         }
     }
 }

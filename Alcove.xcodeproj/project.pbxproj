@@ -34,9 +34,23 @@
 		3BD65F2B2F48B8D600F45BD0 /* AlcoveUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AlcoveUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		3BC229012F8CE2B60015D657 /* Exceptions for "Alcove" folder in "Alcove" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				TutorialMovie_480.mov,
+				TutorialMovie.mov,
+			);
+			target = 3BD65F102F48B8D200F45BD0 /* Alcove */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		3BD65F132F48B8D200F45BD0 /* Alcove */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				3BC229012F8CE2B60015D657 /* Exceptions for "Alcove" folder in "Alcove" target */,
+			);
 			path = Alcove;
 			sourceTree = "<group>";
 		};

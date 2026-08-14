@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms of Use | Anthology</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      font-size: 15px;
+      line-height: 1.8;
+      color: #333;
+      background: #fff;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 56px 24px 80px;
+    }
+
+    /* ── Language switcher ── */
+    .lang-switcher {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      background: #f0f0f0;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+      z-index: 100;
+    }
+    .lang-switcher button {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #888;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .lang-switcher button.active {
+      background: #fff;
+      color: #333;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 32px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin: 0;
+      text-align: center;
+    }
+
+    header p {
+      font-size: 13px;
+      color: #888;
+      margin: 0;
+    }
+
+    /* ── Content ── */
+    section {
+      margin-bottom: 32px;
+    }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      margin: 16px 0 4px;
+    }
+
+    p, li {
+      font-size: 14px;
+      color: #555;
+      margin: 0 0 6px;
+    }
+
+    ul {
+      padding-left: 20px;
+      margin: 4px 0;
+    }
+
+    .note {
+      background: #f5f5f5;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid #e5e5e5;
+      font-size: 13px;
+      color: #aaa;
+      text-align: center;
+    }
+
+    /* ── i18n ── */
+    [data-lang] { display: none; }
+    .lang-ja [data-lang="ja"] { display: block; }
+    .lang-en [data-lang="en"] { display: block; }
+    span[data-lang] { display: none; }
+    .lang-ja span[data-lang="ja"] { display: inline; }
+    .lang-en span[data-lang="en"] { display: inline; }
+  </style>
+</head>
+<body class="lang-en">
+
+<div class="lang-switcher">
+  <button onclick="setLang('ja')">日本語</button>
+  <button class="active" onclick="setLang('en')">English</button>
+</div>
+
+<header>
+  <h1>
+    <span data-lang="ja">Anthology 利用規約</span>
+    <span data-lang="en">Anthology Terms of Use</span>
+  </h1>
+  <p>
+    <span data-lang="ja">最終更新日：2026年4月20日</span>
+    <span data-lang="en">Last updated: April 20, 2026</span>
+  </p>
+</header>
+
+<!-- ==================== JAPANESE ==================== -->
+<div data-lang="ja">
+
+  <section>
+    <p>本利用規約（以下「本規約」）は、Anthology（以下「本アプリ」）の利用条件を定めるものです。本アプリをご利用になることで、本規約に同意したものとみなします。</p>
+  </section>
+
+  <section>
+    <h2>1. サービスの概要</h2>
+    <p>本アプリは、ウェブページのURLをブックマークとして保存・整理するためのiOSアプリです。保存されたデータはユーザーの端末内にのみ保存されます。</p>
+  </section>
+
+  <section>
+    <h2>2. 利用条件</h2>
+    <p>本アプリを利用するにあたり、以下の行為を禁止します。</p>
+    <ul>
+      <li>法令または公序良俗に違反する行為</li>
+      <li>本アプリのリバースエンジニアリング、逆コンパイル、または改ざん</li>
+      <li>本アプリを通じた第三者の権利を侵害する行為</li>
+      <li>その他、開発者が不適切と判断する行為</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. 有料機能・サブスクリプション</h2>
+    <p>本アプリは一部の機能を有料で提供しています。課金はAppleのアプリ内課金システムを通じて行われます。</p>
+    <h3>サブスクリプションについて</h3>
+    <ul>
+      <li>サブスクリプションは購入確認後、自動的に有効になります</li>
+      <li>各期間終了の24時間前までにキャンセルしない限り、自動更新されます</li>
+      <li>更新料金はApple IDに請求されます</li>
+      <li>購入後のキャンセルおよび返金はAppleのポリシーに従います</li>
+    </ul>
+    <div class="note">サブスクリプションの管理・キャンセルは、iOS設定 → Apple ID → サブスクリプションから行えます。</div>
+  </section>
+
+  <section>
+    <h2>4. 知的財産権</h2>
+    <p>本アプリのデザイン、コード、ロゴ等に関する知的財産権は、開発者に帰属します。ユーザーが本アプリを通じて保存するコンテンツ（URLおよびそのメタデータ）の権利は、各コンテンツの権利者に帰属します。</p>
+  </section>
+
+  <section>
+    <h2>5. 免責事項</h2>
+    <p>開発者は、以下について責任を負いません。</p>
+    <ul>
+      <li>本アプリの利用または利用不能により生じた損害</li>
+      <li>外部ウェブサイトのコンテンツや可用性</li>
+      <li>端末の故障・紛失等によるデータの消失</li>
+      <li>アプリのアップデートや仕様変更による機能の変化</li>
+    </ul>
+    <p>本アプリは現状有姿で提供されます。特定目的への適合性や動作の継続性を保証するものではありません。</p>
+  </section>
+
+  <section>
+    <h2>6. サービスの変更・終了</h2>
+    <p>開発者は、事前の通知なく本アプリの機能追加・変更・終了を行う場合があります。重要な変更については、アプリ内またはリリースノートにて事前に案内するよう努めます。</p>
+  </section>
+
+  <section>
+    <h2>7. 準拠法・管轄</h2>
+    <p>本規約は日本法に準拠します。本アプリに関して紛争が生じた場合は、開発者の所在地を管轄する裁判所を専属的合意管轄とします。</p>
+  </section>
+
+  <section>
+    <h2>8. 規約の変更</h2>
+    <p>本規約は、必要に応じて変更されることがあります。変更後の規約は、本ページに掲載された時点で効力を生じます。重要な変更がある場合は、アプリ内または配布ページにて事前に告知します。</p>
+  </section>
+
+  <section>
+    <h2>9. お問い合わせ</h2>
+    <p>本規約に関するお問い合わせは、以下までご連絡ください。</p>
+    <p>メールアドレス：<strong>（連絡先メールアドレスを記載）</strong></p>
+  </section>
+
+</div>
+
+<!-- ==================== ENGLISH ==================== -->
+<div data-lang="en">
+
+  <section>
+    <p>These Terms of Use ("Terms") govern your use of Anthology (the "App"). By using the App, you agree to these Terms.</p>
+  </section>
+
+  <section>
+    <h2>1. About the App</h2>
+    <p>Anthology is an iOS app for saving and organizing web page URLs as bookmarks. All saved data is stored locally on your device only.</p>
+  </section>
+
+  <section>
+    <h2>2. Acceptable Use</h2>
+    <p>You agree not to:</p>
+    <ul>
+      <li>Use the App in violation of any applicable laws or regulations</li>
+      <li>Reverse engineer, decompile, or tamper with the App</li>
+      <li>Use the App in a way that infringes the rights of others</li>
+      <li>Engage in any conduct the developer reasonably deems inappropriate</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. Paid Features & Subscriptions</h2>
+    <p>Some features of the App are available through in-app purchase, processed via Apple's payment system.</p>
+    <h3>Subscriptions</h3>
+    <ul>
+      <li>Subscriptions activate immediately upon purchase confirmation</li>
+      <li>They auto-renew unless cancelled at least 24 hours before the end of the current period</li>
+      <li>Renewal charges are billed to your Apple ID</li>
+      <li>Cancellations and refunds are subject to Apple's policies</li>
+    </ul>
+    <div class="note">To manage or cancel your subscription, go to iOS Settings → Apple ID → Subscriptions.</div>
+  </section>
+
+  <section>
+    <h2>4. Intellectual Property</h2>
+    <p>All intellectual property rights in the App's design, code, and branding belong to the developer. Content saved through the App (URLs and their metadata) remains the property of the respective rights holders.</p>
+  </section>
+
+  <section>
+    <h2>5. Disclaimer of Warranties</h2>
+    <p>The developer is not liable for:</p>
+    <ul>
+      <li>Any damages arising from use or inability to use the App</li>
+      <li>The content or availability of external websites</li>
+      <li>Data loss due to device failure, loss, or damage</li>
+      <li>Changes to features resulting from updates or specification changes</li>
+    </ul>
+    <p>The App is provided "as is" without warranties of any kind, including fitness for a particular purpose or uninterrupted availability.</p>
+  </section>
+
+  <section>
+    <h2>6. Changes and Discontinuation</h2>
+    <p>The developer may add, modify, or discontinue features without prior notice. We will make reasonable efforts to announce significant changes through the App or release notes in advance.</p>
+  </section>
+
+  <section>
+    <h2>7. Governing Law</h2>
+    <p>These Terms are governed by the laws of Japan. Any disputes arising in connection with the App shall be subject to the exclusive jurisdiction of the courts having jurisdiction over the developer's place of residence.</p>
+  </section>
+
+  <section>
+    <h2>8. Changes to These Terms</h2>
+    <p>These Terms may be updated from time to time. Updated Terms take effect upon publication on this page. We will provide advance notice of significant changes through the App or its distribution page.</p>
+  </section>
+
+  <section>
+    <h2>9. Contact</h2>
+    <p>For questions about these Terms, please contact us at:</p>
+    <p>Email: <strong>(Enter contact email address)</strong></p>
+  </section>
+
+</div>
+
+<footer>
+  <p>© Anthology. All rights reserved.</p>
+</footer>
+
+<script>
+  function setLang(lang) {
+    document.body.className = 'lang-' + lang;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.lang-switcher button').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent.trim() === (lang === 'ja' ? '日本語' : 'English'));
+    });
+  }
+</script>
+
+</body>
+</html>

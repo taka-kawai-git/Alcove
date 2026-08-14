@@ -14,6 +14,10 @@ struct AlcoveApp: App {
     var body: some Scene {
         WindowGroup {
             HomeViewWrapper()
+                .tint(Color.themeAccentLight)
+                .task {
+                    await SubscriptionViewModel.shared.refreshStatus()
+                }
         }
         .modelContainer(for: [BookmarkItem.self, Category.self])
     }
@@ -22,13 +26,14 @@ struct AlcoveApp: App {
 struct HomeViewWrapper: View {
     @Environment(\.modelContext) private var modelContext
     @State private var viewModel: BookmarkViewModel?
-    @AppStorage("hasCompletedTutorial") private var hasCompletedTutorial = false
+    @AppStorage("hasAgreedToTerms") private var hasAgreedToTerms = false
 
     var body: some View {
         Group {
-            // DEBUG: チュートリアルを常に表示するには if true { に変更
-            if !hasCompletedTutorial {
-                TutorialView()
+            if !hasAgreedToTerms {
+                TutorialView {
+                    hasAgreedToTerms = true
+                }
             } else if let viewModel {
                 HomeView()
                     .environment(viewModel)

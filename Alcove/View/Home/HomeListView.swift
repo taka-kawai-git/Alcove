@@ -3,10 +3,15 @@ import SwiftData
 
 struct HomeListView: View {
     @Environment(BookmarkViewModel.self) private var viewModel
+    @StateObject private var subscriptionVM = SubscriptionViewModel.shared
     @Binding var currentCategory: Category?
     @State private var editingItem: BookmarkItem?
     @State private var selectedCategory: Category?
     @State private var showUncategorized = false
+
+    private var lockedCategoryIDs: Set<UUID> {
+        subscriptionVM.entitlements.lockedCategoryIDs(in: viewModel.categories)
+    }
 
     private var filteredBookmarks: [BookmarkItem] {
         if showUncategorized {
@@ -63,6 +68,7 @@ struct HomeListView: View {
                                 }
                             }
                             ForEach(viewModel.categories) { category in
+                                let isLocked = lockedCategoryIDs.contains(category.id)
                                 Button {
                                     selectedCategory = category
                                     showUncategorized = false
@@ -70,10 +76,13 @@ struct HomeListView: View {
                                 } label: {
                                     if selectedCategory?.id == category.id && !showUncategorized {
                                         Label(category.name, systemImage: "checkmark")
+                                    } else if isLocked {
+                                        Label(category.name, systemImage: "lock.fill")
                                     } else {
                                         Text(category.name)
                                     }
                                 }
+                                .disabled(isLocked)
                             }
                         } label: {
                             HStack(spacing: 4) {
@@ -107,7 +116,8 @@ struct HomeListView: View {
                                         url: item.url,
                                         designStyle: item.designStyle,
                                         ogImageURL: item.ogImageURL,
-                                        size: .small
+                                        size: .small,
+                                        bookmarkID: item.id
                                     )
 
                                     VStack(alignment: .leading, spacing: 4) {
@@ -158,8 +168,20 @@ struct HomeListView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.appBackground)
+        .task { resetSelectionIfLocked() }
+        .onChange(of: subscriptionVM.isPremium) { _, _ in resetSelectionIfLocked() }
+        .onChange(of: viewModel.categories) { _, _ in resetSelectionIfLocked() }
         .sheet(item: $editingItem) { item in
             EditBookmarkView(item: item)
+        }
+    }
+
+    /// 選択中のカテゴリがロック対象になった場合は「All」に戻す
+    private func resetSelectionIfLocked() {
+        if let category = selectedCategory, lockedCategoryIDs.contains(category.id) {
+            selectedCategory = nil
+            showUncategorized = false
+            currentCategory = nil
         }
     }
 }

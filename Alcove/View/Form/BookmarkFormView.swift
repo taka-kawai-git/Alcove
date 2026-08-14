@@ -2,15 +2,15 @@ import SwiftUI
 
 struct BookmarkFormView: View {
     @Environment(BookmarkViewModel.self) private var viewModel
+    @StateObject private var subscriptionVM = SubscriptionViewModel.shared
+    @State private var showPaywall = false
 
     let navigationTitle: String
     let onSave: () -> Void
     let onCancel: () -> Void
 
-    @FocusState private var focusedField: Field?
-
-    private enum Field {
-        case url, title
+    private func isLocked(_ style: Int) -> Bool {
+        subscriptionVM.entitlements.isLocked(designStyle: style)
     }
 
     private var hasOGImage: Bool {
@@ -63,11 +63,11 @@ struct BookmarkFormView: View {
 
                 Section {
                     TextField("Enter URL", text: $vm.inputURL)
-                        .focused($focusedField, equals: .url)
                         .keyboardType(.URL)
                         .textContentType(.URL)
                         .autocapitalization(.none)
                         .disableAutocorrection(true)
+                        .padding(.trailing, viewModel.inputURL.isEmpty ? 0 : 24)
                         .onSubmit {
                             viewModel.fetchMetadata()
                         }
@@ -99,7 +99,7 @@ struct BookmarkFormView: View {
 
                 Section {
                     TextField("Enter title", text: $vm.inputTitle)
-                        .focused($focusedField, equals: .title)
+                        .padding(.trailing, viewModel.inputTitle.isEmpty ? 0 : 24)
                         .overlay(alignment: .trailing) {
                             if !viewModel.inputTitle.isEmpty {
                                 Button {
@@ -114,18 +114,53 @@ struct BookmarkFormView: View {
                 }
 
                 Section {
-                    Picker(String(localized: "Category"), selection: $vm.selectedCategory) {
-                        Text(String(localized: "None")).tag(nil as Category?)
-                        ForEach(viewModel.categories) { category in
-                            Text(category.name).tag(category as Category?)
+                    Menu {
+                        Button {
+                            viewModel.selectedCategory = nil
+                        } label: {
+                            if viewModel.selectedCategory == nil {
+                                Label(String(localized: "None"), systemImage: "checkmark")
+                            } else {
+                                Text(String(localized: "None"))
+                            }
                         }
+                        let lockedCategoryIDs = subscriptionVM.entitlements.lockedCategoryIDs(in: viewModel.categories)
+                        ForEach(viewModel.categories) { category in
+                            let isLocked = lockedCategoryIDs.contains(category.id)
+                            Button {
+                                viewModel.selectedCategory = category
+                            } label: {
+                                if viewModel.selectedCategory?.id == category.id {
+                                    Label(category.name, systemImage: "checkmark")
+                                } else if isLocked {
+                                    Label(category.name, systemImage: "lock.fill")
+                                } else {
+                                    Text(category.name)
+                                }
+                            }
+                            .disabled(isLocked)
+                        }
+                    } label: {
+                        HStack {
+                            Text(String(localized: "Category"))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Text(viewModel.selectedCategory?.name ?? String(localized: "None"))
+                                .foregroundStyle(.secondary)
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
 
                 Section {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 16) {
                             ForEach(availableDesigns, id: \.self) { index in
+                                let locked = isLocked(index)
                                 VStack(spacing: 2) {
                                     BookCardView(
                                         title: previewTitle,
@@ -138,10 +173,25 @@ struct BookmarkFormView: View {
                                         RoundedRectangle(cornerRadius: 4)
                                             .stroke(viewModel.selectedDesignStyle == index ? Color.accentColor : Color.clear, lineWidth: 3)
                                     )
+                                    .overlay(alignment: .topTrailing) {
+                                        if locked {
+                                            Image(systemName: "lock.fill")
+                                                .font(.system(size: 10, weight: .bold))
+                                                .foregroundStyle(.white)
+                                                .padding(5)
+                                                .background(Circle().fill(.black.opacity(0.6)))
+                                                .padding(4)
+                                        }
+                                    }
+                                    .opacity(locked ? 0.55 : 1)
                                 }
                                 .contentShape(Rectangle())
                                 .onTapGesture {
-                                    viewModel.selectedDesignStyle = index
+                                    if locked {
+                                        showPaywall = true
+                                    } else {
+                                        viewModel.selectedDesignStyle = index
+                                    }
                                 }
                             }
                         }
@@ -154,15 +204,12 @@ struct BookmarkFormView: View {
             .formStyle(.grouped)
             .listSectionSpacing(12)
             .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Color.clear.frame(height: 40)
+            }
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") {
-                        focusedField = nil
-                    }
-                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
                         onCancel()
@@ -174,6 +221,9 @@ struct BookmarkFormView: View {
                     }
                     .disabled(viewModel.inputURL.isEmpty || viewModel.inputTitle.isEmpty)
                 }
+            }
+            .sheet(isPresented: $showPaywall) {
+                PaywallView()
             }
         }
     }
